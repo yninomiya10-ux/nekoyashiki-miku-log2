@@ -106,11 +106,11 @@
 
     .top-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr) 1.35fr;
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr) 1.45fr;
+      gap: 7px;
       align-items: stretch;
     }
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
       .top-grid { grid-template-columns: repeat(3, 1fr); }
       .last-year-box { grid-column: 1 / -1; }
     }
@@ -118,15 +118,21 @@
       background: linear-gradient(180deg, #FFF3EF 0%, #fff 100%);
       border: 1.5px solid #FFAF9C;
       border-radius: 14px;
-      padding: 8px 6px;
+      padding: 8px 5px;
       text-align: center;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      cursor: pointer;
     }
-    .cd-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-    .cd-val { font-size: 1.18rem; font-weight: 800; color: var(--coral-deep); }
-    .cd-date { font-size: 0.7rem; color: var(--muted); }
+    .cd-box.sub {
+      background: linear-gradient(180deg, #F5F3FF 0%, #fff 100%);
+      border-color: #C4BEF5;
+    }
+    .cd-label { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+    .cd-val { font-size: 1.06rem; font-weight: 800; color: var(--coral-deep); }
+    .cd-box.sub .cd-val { color: var(--lavender-deep); }
+    .cd-date { font-size: 0.66rem; color: var(--muted); }
     .last-year-box {
       background: linear-gradient(135deg, #FFF4F1 0%, #F5F3FF 100%);
       border: 1.5px solid #FFB3A2;
@@ -206,6 +212,46 @@
     .view-toggle { display: inline-flex; border: 1.5px solid var(--coral); border-radius: 999px; overflow: hidden; background: #fff; }
     .view-toggle button { border: none; border-radius: 0; background: transparent; color: var(--coral-deep); padding: 5px 11px; font-size: 0.74rem; }
     .view-toggle button.active { background: var(--coral); color: #fff; }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #FFF7F4;
+      border: 1.5px solid #FFB4A2;
+      border-radius: 16px;
+      padding: 6px;
+    }
+    .tab-btn {
+      flex: 1 1 140px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--coral-deep);
+    }
+
+    .milestone-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #FFF7E0 0%, #F4F2FF 100%);
+      border: 1.5px solid #E5C76B;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+    .milestone-main { font-weight: 800; color: var(--text); }
+    .milestone-sub { font-size: 0.75rem; color: var(--muted); }
 
     .summary-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
@@ -379,6 +425,16 @@
           <div id="bdayDays" class="cd-val">-</div>
           <div class="cd-date">2027/3/27</div>
         </div>
+        <div class="cd-box sub" onclick="openSettingsModal()">
+          <div class="cd-label">メンシ継続</div>
+          <div id="membershipDays" class="cd-val">未設定</div>
+          <div id="membershipDateText" class="cd-date">タップで入力</div>
+        </div>
+        <div class="cd-box sub" onclick="openSettingsModal()">
+          <div class="cd-label">FC継続</div>
+          <div id="fanclubDays" class="cd-val">未設定</div>
+          <div id="fanclubDateText" class="cd-date">タップで入力</div>
+        </div>
         <div class="last-year-box">
           <img id="lastYearThumb" class="last-year-thumb" alt="去年の今日サムネイル">
           <div class="last-year-text">
@@ -444,12 +500,22 @@
       </div>
     </section>
 
+    <nav id="activityTabs" class="tab-bar" aria-label="記録タブ切り替え">
+      <button type="button" class="tab-btn active" data-tab="all">すべて</button>
+      <button type="button" class="tab-btn" data-tab="superchat">💛 スパチャ</button>
+      <button type="button" class="tab-btn" data-tab="membership">💎 メンバーシップ</button>
+      <button type="button" class="tab-btn" data-tab="fanclub">🎟 ファンクラブ</button>
+    </nav>
+
     <section class="summary-bar">
       <span id="filteredSummary">表示 0件</span>
       <span id="scSummary">💛 スパチャ 0回 / ¥0</span>
     </section>
 
-    <section id="listView"><div id="itemList"></div></section>
+    <section id="listView">
+      <div id="milestoneBanner" class="milestone-banner hidden"></div>
+      <div id="itemList"></div>
+    </section>
 
     <section id="calendarView" class="card hidden">
       <div class="cal-controls">
@@ -486,6 +552,7 @@
           <option value="自ch">自ch</option>
           <option value="他ch出演">他ch出演</option>
           <option value="メンバー限定">メンバー限定</option>
+          <option value="ファンクラブ">ファンクラブ</option>
         </select>
       </label>
       <label>種別
@@ -496,7 +563,7 @@
           <option value="投稿">投稿</option>
         </select>
       </label>
-      <label>タグ<input id="editTag" type="text" placeholder="歌ってみた, ゲーム など"></label>
+      <label>タグ<input id="editTag" type="text" placeholder="歌ってみた, ゲーム, ファンクラブ など"></label>
       <label>ゲームタイトル<input id="editGame" type="text"></label>
       <label>コラボ相手<input id="editCollab" type="text"></label>
       <label>尺（秒）<input id="editDuration" type="number" min="0" value="0"></label>
@@ -523,8 +590,10 @@
   <!-- 設定モーダル -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3>設定・自動分類ルール</h3>
+      <h3>設定・記念日・自動分類ルール</h3>
       <label>ログタイトル（ヘッダー表示名）<input id="appTitleInput" type="text" placeholder="猫屋敷美紅 活動ログ"></label>
+      <label>メンバーシップに入った日<input id="membershipJoinDateInput" type="date"></label>
+      <label>ファンクラブに入った日<input id="fanclubJoinDateInput" type="date"></label>
       <label>YouTube Data API v3 キー（ブラウザ内のみ保存）<input id="apiKeyInput" type="text" placeholder="AIza..."></label>
       <label>チャンネルID<input id="channelIdInput" type="text" placeholder="UC..."></label>
       <label>チャンネルアイコンURL（手動上書き・任意）<input id="channelIconInput" type="text" placeholder="https://..."></label>
@@ -533,13 +602,13 @@
         <span>同期時にタイトル内の日付（例: 2027年1月2日）を優先する</span>
       </label>
       <label>絞り込みボタン表示名の別名（1行1件：元の名前=表示名）
-        <textarea id="labelAliasesInput" rows="4" placeholder="自ch=自ch&#10;他ch出演=他ch&#10;ショート=Shorts&#10;コラボ雑談=コラボ"></textarea>
+        <textarea id="labelAliasesInput" rows="3" placeholder="自ch=自ch&#10;他ch出演=他ch&#10;ショート=Shorts&#10;コラボ雑談=コラボ"></textarea>
       </label>
       <label>コラボ相手リスト（1行1名・カンマ区切り可：含まれていたらコラボ雑談に判定）
-        <textarea id="collabMembersInput" rows="4" placeholder="同期メンバー名&#10;先輩メンバー名"></textarea>
+        <textarea id="collabMembersInput" rows="3" placeholder="同期メンバー名&#10;先輩メンバー名"></textarea>
       </label>
       <label>カスタム自動分類ルール（1行1ルール：キーワード1,キーワード2=タグ名）
-        <textarea id="customRulesInput" rows="5" placeholder="歌ってみた,cover=歌ってみた&#10;ホラゲ,ホラー=ゲーム"></textarea>
+        <textarea id="customRulesInput" rows="4" placeholder="歌ってみた,cover=歌ってみた&#10;ホラゲ,ホラー=ゲーム"></textarea>
       </label>
       <div class="modal-footer">
         <button id="reclassifyBtn" class="btn-lavender" type="button">ルールで既存データを再分類</button>
@@ -563,9 +632,9 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#FFE6DF"/><polygon points="66,28 106,45 66,62" fill="#FF8C73"/></svg>'
     );
 
-    const SCOPES = ['すべて', '自ch', '他ch出演', 'メンバー限定'];
+    const SCOPES = ['すべて', '自ch', '他ch出演', 'メンバー限定', 'ファンクラブ'];
     const TYPES = ['すべて', '動画', 'ショート', 'ライブ', '投稿'];
-    const BASE_TAGS = ['すべて', 'ソロ雑談', 'コラボ雑談', 'ダジャレ', '開封', 'ゲーム', '歌', '歌ってみた', '演奏', 'ラジオ', '企画', 'ASMR', 'その他'];
+    const BASE_TAGS = ['すべて', 'ソロ雑談', 'コラボ雑談', 'ダジャレ', '開封', 'ゲーム', '歌', '歌ってみた', '演奏', 'ラジオ', '企画', 'ASMR', 'ファンクラブ', 'その他'];
 
     const FALLBACK_TAG_RULES = [
       { keys: ['歌ってみた', 'cover', 'mv'], tag: '歌ってみた' },
@@ -585,6 +654,8 @@
       items: [],
       settings: {
         appTitle: DEFAULT_TITLE,
+        membershipJoinDate: '',
+        fanclubJoinDate: '',
         apiKey: '',
         channelId: '',
         channelIcon: '',
@@ -596,6 +667,7 @@
         collapsedFilterCard: false,
         preferTitleDate: true
       },
+      activeTab: 'all',
       scope: 'すべて',
       contentType: 'すべて',
       tag: 'すべて',
@@ -657,6 +729,15 @@
       const r = s % 60;
       if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
       return `${m}:${String(r).padStart(2, '0')}`;
+    }
+
+    function calcElapsedDays(dateStr) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+      if (!m) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return Math.floor((today - target) / 86400000);
     }
 
     function isoToJstDateStr(isoStr) {
@@ -788,6 +869,24 @@
       const bday = diffDays('2027-03-27');
       $('bdayDays').textContent = bday >= 0 ? `${bday}日` : `${Math.abs(bday)}日経過`;
 
+      const mDays = calcElapsedDays(state.settings.membershipJoinDate);
+      if (mDays !== null) {
+        $('membershipDays').textContent = mDays >= 0 ? `${mDays + 1}日目` : `${Math.abs(mDays)}日前`;
+        $('membershipDateText').textContent = state.settings.membershipJoinDate.replace(/-/g, '/');
+      } else {
+        $('membershipDays').textContent = '未設定';
+        $('membershipDateText').textContent = 'タップで入力';
+      }
+
+      const fDays = calcElapsedDays(state.settings.fanclubJoinDate);
+      if (fDays !== null) {
+        $('fanclubDays').textContent = fDays >= 0 ? `${fDays + 1}日目` : `${Math.abs(fDays)}日前`;
+        $('fanclubDateText').textContent = state.settings.fanclubJoinDate.replace(/-/g, '/');
+      } else {
+        $('fanclubDays').textContent = '未設定';
+        $('fanclubDateText').textContent = 'タップで入力';
+      }
+
       const lastYear = `${today.getFullYear() - 1}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       const hits = state.items.filter((it) => it.date === lastYear);
       const thumb = $('lastYearThumb');
@@ -852,9 +951,23 @@
       $('collabFilter').value = state.collab;
     }
 
+    function matchesActiveTab(it) {
+      if (state.activeTab === 'superchat') return Boolean(it.sc && it.sc.enabled);
+      if (state.activeTab === 'membership') {
+        const hay = normalizeText([it.scope, it.tag, it.title].join(' '));
+        return it.scope === 'メンバー限定' || hay.includes('メンバーシップ') || hay.includes('メン限');
+      }
+      if (state.activeTab === 'fanclub') {
+        const hay = normalizeText([it.scope, it.tag, it.title].join(' '));
+        return it.scope === 'ファンクラブ' || it.tag === 'ファンクラブ' || hay.includes('ファンクラブ') || hay.includes('fc');
+      }
+      return true;
+    }
+
     function getFilteredItems() {
       const terms = normalizeText(state.search).split(/\s+/).filter(Boolean);
       const list = state.items.filter((it) => {
+        if (!matchesActiveTab(it)) return false;
         if (state.scope !== 'すべて' && it.scope !== state.scope) return false;
         if (state.contentType !== 'すべて' && it.contentType !== state.contentType) return false;
         if (state.tag !== 'すべて' && it.tag !== state.tag) return false;
@@ -874,6 +987,43 @@
         return String(b.date || '').localeCompare(String(a.date || ''));
       });
       return list;
+    }
+
+    function renderMilestoneBanner() {
+      const banner = $('milestoneBanner');
+      if (state.activeTab === 'membership') {
+        const d = calcElapsedDays(state.settings.membershipJoinDate);
+        const dateStr = state.settings.membershipJoinDate || '未設定';
+        const daysStr = d !== null ? (d >= 0 ? `${d + 1}日目` : `${Math.abs(d)}日前`) : '未設定';
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div>
+            <div class="milestone-main">💎 メンバーシップ加入日: ${escapeHtml(dateStr)}（${daysStr}）</div>
+            <div class="milestone-sub">設定から日付を変更すると経過日数が自動更新されます</div>
+          </div>
+          <button type="button" class="btn-lavender btn-mini" onclick="openSettingsModal()">加入日を編集</button>
+        `;
+        return;
+      }
+      if (state.activeTab === 'fanclub') {
+        const d = calcElapsedDays(state.settings.fanclubJoinDate);
+        const dateStr = state.settings.fanclubJoinDate || '未設定';
+        const daysStr = d !== null ? (d >= 0 ? `${d + 1}日目` : `${Math.abs(d)}日前`) : '未設定';
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div>
+            <div class="milestone-main">🎟 ファンクラブ加入日: ${escapeHtml(dateStr)}（${daysStr}）</div>
+            <div class="milestone-sub">FC配信や特典メモも記録できます</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-lavender btn-mini" onclick="openSettingsModal()">加入日を編集</button>
+            <button type="button" class="btn-coral btn-mini" onclick="openNewModal(null, 'ファンクラブ')">+ FC記録追加</button>
+          </div>
+        `;
+        return;
+      }
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
     }
 
     function renderItemCard(it) {
@@ -915,6 +1065,7 @@
     }
 
     function renderList(items) {
+      renderMilestoneBanner();
       const container = $('itemList');
       if (!items.length) {
         container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">該当する記録はありません。</div>';
@@ -1042,6 +1193,10 @@
       $('filterCollapsible').classList.toggle('hidden', collapsed);
       $('toggleFilterCardBtn').textContent = collapsed ? '展開する' : '折りたたむ';
 
+      document.querySelectorAll('#activityTabs .tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+
       const oldest = state.items.map((i) => i.date).filter(Boolean).sort()[0];
       $('statusText').textContent = state.items.length ? `保存済み ${state.items.length}件（最古: ${oldest || '-'}）` : '未同期（同期または+追加で開始）';
     }
@@ -1059,13 +1214,29 @@
       else renderCalendar(filtered);
     }
 
-    function openNewModal(defaultDate) {
+    function openSettingsModal() {
+      $('appTitleInput').value = state.settings.appTitle || DEFAULT_TITLE;
+      $('membershipJoinDateInput').value = state.settings.membershipJoinDate || '';
+      $('fanclubJoinDateInput').value = state.settings.fanclubJoinDate || '';
+      $('apiKeyInput').value = state.settings.apiKey || '';
+      $('channelIdInput').value = state.settings.channelId || '';
+      $('channelIconInput').value = state.settings.channelIcon || '';
+      $('preferTitleDateInput').checked = state.settings.preferTitleDate !== false;
+      $('labelAliasesInput').value = state.settings.labelAliasesText || DEFAULT_LABEL_ALIASES;
+      $('collabMembersInput').value = state.settings.collabMembersText || DEFAULT_COLLAB_MEMBERS;
+      $('customRulesInput').value = state.settings.customRulesText || DEFAULT_RULES;
+      $('settingsModal').classList.add('open');
+    }
+    window.openSettingsModal = openSettingsModal;
+
+    function openNewModal(defaultDate, defaultScope) {
       $('itemModalTitle').textContent = '記録を追加';
       $('editId').value = ''; $('editTitle').value = '';
       $('editDate').value = defaultDate || new Date().toISOString().slice(0, 10);
       $('editUrl').value = ''; $('editThumbnail').value = '';
-      $('editScope').value = '自ch'; $('editContentType').value = 'ライブ';
-      $('editTag').value = ''; $('editGame').value = ''; $('editCollab').value = '';
+      $('editScope').value = defaultScope || '自ch'; $('editContentType').value = 'ライブ';
+      $('editTag').value = defaultScope === 'ファンクラブ' ? 'ファンクラブ' : '';
+      $('editGame').value = ''; $('editCollab').value = '';
       $('editDuration').value = '0';
       $('editScEnabled').checked = false; $('editScAmount').value = ''; $('editScNote').value = '';
       $('editLocked').checked = true;
@@ -1231,20 +1402,12 @@
       on('toggleFilterCardBtn', 'click', () => { state.settings.collapsedFilterCard = !state.settings.collapsedFilterCard; saveSettings(); renderHeader(); });
       on('syncBtn', 'click', syncYouTube);
       on('addBtn', 'click', () => openNewModal());
-      on('settingsBtn', 'click', () => {
-        $('appTitleInput').value = state.settings.appTitle || DEFAULT_TITLE;
-        $('apiKeyInput').value = state.settings.apiKey || '';
-        $('channelIdInput').value = state.settings.channelId || '';
-        $('channelIconInput').value = state.settings.channelIcon || '';
-        $('preferTitleDateInput').checked = state.settings.preferTitleDate !== false;
-        $('labelAliasesInput').value = state.settings.labelAliasesText || DEFAULT_LABEL_ALIASES;
-        $('collabMembersInput').value = state.settings.collabMembersText || DEFAULT_COLLAB_MEMBERS;
-        $('customRulesInput').value = state.settings.customRulesText || DEFAULT_RULES;
-        $('settingsModal').classList.add('open');
-      });
+      on('settingsBtn', 'click', openSettingsModal);
       on('closeSettingsBtn', 'click', () => $('settingsModal').classList.remove('open'));
       on('saveSettingsBtn', 'click', () => {
         state.settings.appTitle = $('appTitleInput').value.trim() || DEFAULT_TITLE;
+        state.settings.membershipJoinDate = $('membershipJoinDateInput').value.trim();
+        state.settings.fanclubJoinDate = $('fanclubJoinDateInput').value.trim();
         state.settings.apiKey = $('apiKeyInput').value.trim();
         state.settings.channelId = $('channelIdInput').value.trim();
         state.settings.channelIcon = $('channelIconInput').value.trim();
@@ -1268,6 +1431,13 @@
         saveItems(); $('itemModal').classList.remove('open'); renderAll();
       });
 
+      document.querySelectorAll('#activityTabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab || 'all';
+          renderAll();
+        });
+      });
+
       on('titleSearch', 'input', (e) => { state.search = e.target.value; renderAll(); });
       on('clearSearchBtn', 'click', () => { state.search = ''; $('titleSearch').value = ''; renderAll(); });
       on('gameFilter', 'change', (e) => { state.game = e.target.value; renderAll(); });
@@ -1280,6 +1450,7 @@
         renderAll();
       });
       on('resetFilterBtn', 'click', () => {
+        state.activeTab = 'all';
         state.scope = 'すべて'; state.contentType = 'すべて'; state.tag = 'すべて';
         state.search = ''; state.game = ''; state.collab = ''; state.scOnly = false;
         $('titleSearch').value = ''; $('scOnlyFilter').checked = false; renderAll();
@@ -1301,7 +1472,14 @@
       });
 
       on('exportBtn', 'click', () => {
-        const blob = new Blob([JSON.stringify({ items: state.items, customRulesText: state.settings.customRulesText, collabMembersText: state.settings.collabMembersText, labelAliasesText: state.settings.labelAliasesText }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({
+          items: state.items,
+          customRulesText: state.settings.customRulesText,
+          collabMembersText: state.settings.collabMembersText,
+          labelAliasesText: state.settings.labelAliasesText,
+          membershipJoinDate: state.settings.membershipJoinDate,
+          fanclubJoinDate: state.settings.fanclubJoinDate
+        }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `nekoyashiki-miku-log-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1319,6 +1497,8 @@
             if (parsed.customRulesText) state.settings.customRulesText = parsed.customRulesText;
             if (parsed.collabMembersText) state.settings.collabMembersText = parsed.collabMembersText;
             if (parsed.labelAliasesText) state.settings.labelAliasesText = parsed.labelAliasesText;
+            if (parsed.membershipJoinDate) state.settings.membershipJoinDate = parsed.membershipJoinDate;
+            if (parsed.fanclubJoinDate) state.settings.fanclubJoinDate = parsed.fanclubJoinDate;
             saveSettings();
             saveItems(); renderAll();
           }
