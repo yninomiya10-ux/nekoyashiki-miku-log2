@@ -301,6 +301,26 @@
     .cal-day-num { font-weight: 800; color: var(--coral-deep); }
     .cal-dots { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
 
+    .cal-day-panel {
+      margin-top: 12px;
+      background: #FFF7F4;
+      border: 1.5px solid #FFB4A2;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .cal-day-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      color: var(--coral-deep);
+      font-size: 0.9rem;
+    }
+    .cal-day-items { display: flex; flex-direction: column; gap: 8px; }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(45, 25, 20, 0.45);
       display: none; align-items: center; justify-content: center; padding: 12px; z-index: 1000;
@@ -442,6 +462,13 @@
         <button id="calNextBtn" class="btn-light" type="button">▶</button>
       </div>
       <div id="calGrid" class="cal-grid"></div>
+      <div id="calDayPanel" class="cal-day-panel">
+        <div class="cal-day-header">
+          <span id="calDayTitle">日付をタップするとその日の記録が表示されます</span>
+          <button id="calAddForDayBtn" class="btn-coral btn-mini" type="button">+ この日に追加</button>
+        </div>
+        <div id="calDayItems" class="cal-day-items"></div>
+      </div>
     </section>
   </div>
 
@@ -930,6 +957,28 @@
       renderAll();
     };
 
+    function renderCalendarDayPanel(items) {
+      const ds = state.highlightDate;
+      const dayItems = ds ? items.filter((it) => it.date === ds) : [];
+      $('calDayTitle').textContent = ds ? `${ds} の記録（${dayItems.length}件）` : '日付をタップするとその日の記録が表示されます';
+      $('calAddForDayBtn').classList.toggle('hidden', !ds);
+      if (!ds) {
+        $('calDayItems').innerHTML = '';
+        return;
+      }
+      if (!dayItems.length) {
+        $('calDayItems').innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">この日の記録はありません。</div>';
+        return;
+      }
+      $('calDayItems').innerHTML = dayItems.map(renderItemCard).join('');
+    }
+
+    window.selectCalendarDate = function(ds) {
+      state.highlightDate = ds;
+      $('calDateJumpInput').value = ds;
+      renderAll();
+    };
+
     function renderCalendar(items) {
       $('calYearInput').value = state.calYear;
       const mSel = $('calMonthSelect');
@@ -958,9 +1007,10 @@
         const cls = ['cal-cell'];
         if (list.length) cls.push('has-items');
         if (state.highlightDate === ds) cls.push('highlight');
-        html += `<div class="${cls.join(' ')}" onclick="openNewModal('${ds}')"><div class="cal-day-num">${day}</div><div class="cal-dots">${list.length ? `<span>${list.length}件</span>` : ''}${hasSc ? '<span>💛</span>' : ''}</div></div>`;
+        html += `<div class="${cls.join(' ')}" onclick="selectCalendarDate('${ds}')"><div class="cal-day-num">${day}</div><div class="cal-dots">${list.length ? `<span>${list.length}件</span>` : ''}${hasSc ? '<span>💛</span>' : ''}</div></div>`;
       }
       $('calGrid').innerHTML = html;
+      renderCalendarDayPanel(items);
     }
 
     function renderSummary(filtered) {
@@ -1245,6 +1295,9 @@
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
         if (!m) return;
         state.calYear = Number(m[1]); state.calMonth = Number(m[2]) - 1; state.highlightDate = ds; renderAll();
+      });
+      on('calAddForDayBtn', 'click', () => {
+        if (state.highlightDate) openNewModal(state.highlightDate);
       });
 
       on('exportBtn', 'click', () => {
