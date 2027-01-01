@@ -121,16 +121,16 @@
       flex: 0 0 100%;
       scroll-snap-align: start;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       align-items: stretch;
     }
     .cd-slide.has-last-year {
-      grid-template-columns: repeat(2, 1fr) 1.4fr;
+      grid-template-columns: repeat(3, 1fr) 1.45fr;
     }
-    @media (max-width: 600px) {
+    @media (max-width: 720px) {
       .cd-slide.has-last-year {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
       .cd-slide.has-last-year .last-year-box {
         grid-column: 1 / -1;
@@ -467,7 +467,7 @@
 
     <section class="card cd-slider-wrap">
       <div id="cdTrack" class="cd-track" aria-label="カウントダウン・継続日数スライド">
-        <div class="cd-slide">
+        <div class="cd-slide has-last-year">
           <div class="cd-box">
             <div class="cd-label">デビューから</div>
             <div id="debutDays" class="cd-val">-</div>
@@ -483,8 +483,15 @@
             <div id="bdayDays" class="cd-val">-</div>
             <div class="cd-date">2027/3/27</div>
           </div>
+          <div class="last-year-box">
+            <img id="lastYearThumb" class="last-year-thumb" alt="去年の今日サムネイル">
+            <div class="last-year-text">
+              <div class="last-year-tag">去年の今日</div>
+              <div id="lastYearBanner" class="last-year-title">該当する記録はありません</div>
+            </div>
+          </div>
         </div>
-        <div class="cd-slide has-last-year">
+        <div class="cd-slide">
           <div class="cd-box sub" onclick="openSettingsModal()">
             <div class="cd-label">メンシ継続</div>
             <div id="membershipDays" class="cd-val">未設定</div>
@@ -495,19 +502,12 @@
             <div id="fanclubDays" class="cd-val">未設定</div>
             <div id="fanclubDateText" class="cd-date">タップで入力</div>
           </div>
-          <div class="last-year-box">
-            <img id="lastYearThumb" class="last-year-thumb" alt="去年の今日サムネイル">
-            <div class="last-year-text">
-              <div class="last-year-tag">去年の今日</div>
-              <div id="lastYearBanner" class="last-year-title">該当する記録はありません</div>
-            </div>
-          </div>
         </div>
       </div>
       <div class="cd-nav-row">
         <button id="cdPrevBtn" class="btn-light btn-mini" type="button">◀</button>
         <div class="cd-dots">
-          <button type="button" class="cd-dot active" data-slide="0" aria-label="記念日カウントダウン"></button>
+          <button type="button" class="cd-dot active" data-slide="0" aria-label="記念日・去年の今日"></button>
           <button type="button" class="cd-dot" data-slide="1" aria-label="メンシ・FC継続日数"></button>
         </div>
         <button id="cdNextBtn" class="btn-light btn-mini" type="button">▶</button>
@@ -1491,7 +1491,6 @@
       on('toggleAxisCardBtn', 'click', () => { state.settings.collapsedAxisCard = !state.settings.collapsedAxisCard; saveSettings(); renderHeader(); });
       on('toggleFilterCardBtn', 'click', () => { state.settings.collapsedFilterCard = !state.settings.collapsedFilterCard; saveSettings(); renderHeader(); });
 
-      // カウントダウンスライド操作
       on('cdPrevBtn', 'click', () => goCdSlide(state.cdSlide - 1));
       on('cdNextBtn', 'click', () => goCdSlide(state.cdSlide + 1));
       document.querySelectorAll('.cd-dot').forEach((dot) => {
@@ -1543,7 +1542,6 @@
         btn.addEventListener('click', () => setActiveTab(btn.dataset.tab || 'all'));
       });
 
-      // 一覧エリアの左右スワイプでタブ切り替え
       const listView = $('listView');
       if (listView) {
         let sx = 0;
