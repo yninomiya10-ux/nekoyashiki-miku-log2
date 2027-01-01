@@ -145,6 +145,18 @@
     .last-year-tag { font-weight: 800; color: var(--coral-deep); font-size: 0.72rem; }
     .last-year-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    .axis-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--coral-deep);
+      margin-bottom: 6px;
+    }
+    .axis-head.collapsed { margin-bottom: 0; }
+
     .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
     .pill {
       padding: 5px 10px; border-radius: 999px; border: 1.6px solid #F2B5A5;
@@ -358,8 +370,14 @@
     </section>
 
     <section class="card">
-      <div id="scopePills" class="pill-row"></div>
-      <div id="typePills" class="pill-row" style="margin-top:6px;"></div>
+      <div id="axisHead" class="axis-head">
+        <span>● 区分・種別</span>
+        <button id="toggleAxisCardBtn" class="btn-light btn-mini" type="button">折りたたむ</button>
+      </div>
+      <div id="axisCollapsible">
+        <div id="scopePills" class="pill-row"></div>
+        <div id="typePills" class="pill-row" style="margin-top:6px;"></div>
+      </div>
     </section>
 
     <section class="card filter-card">
@@ -487,6 +505,9 @@
         <input id="preferTitleDateInput" type="checkbox">
         <span>同期時にタイトル内の日付（例: 2027年1月2日）を優先する</span>
       </label>
+      <label>絞り込みボタン表示名の別名（1行1件：元の名前=表示名）
+        <textarea id="labelAliasesInput" rows="4" placeholder="自ch=自ch&#10;他ch出演=他ch&#10;ショート=Shorts&#10;コラボ雑談=コラボ"></textarea>
+      </label>
       <label>コラボ相手リスト（1行1名・カンマ区切り可：含まれていたらコラボ雑談に判定）
         <textarea id="collabMembersInput" rows="4" placeholder="同期メンバー名&#10;先輩メンバー名"></textarea>
       </label>
@@ -507,6 +528,7 @@
     const DEFAULT_TITLE = '猫屋敷美紅 活動ログ';
     const DEFAULT_RULES = '歌ってみた=歌ってみた';
     const DEFAULT_COLLAB_MEMBERS = '';
+    const DEFAULT_LABEL_ALIASES = '';
     const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#FFE2DA"/><circle cx="50" cy="38" r="16" fill="#FF8C73"/><path d="M20 86c4-18 18-26 30-26s26 8 30 26" fill="#FF8C73"/></svg>'
     );
@@ -541,7 +563,9 @@
         channelIcon: '',
         customRulesText: DEFAULT_RULES,
         collabMembersText: DEFAULT_COLLAB_MEMBERS,
+        labelAliasesText: DEFAULT_LABEL_ALIASES,
         hideHeaderActions: false,
+        collapsedAxisCard: false,
         collapsedFilterCard: false,
         preferTitleDate: true
       },
@@ -564,6 +588,23 @@
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
     const normalizeText = (v) => String(v || '').normalize('NFKC').toLowerCase().trim();
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    function parseLabelAliases(text) {
+      const map = new Map();
+      String(text || '').split(/\r?\n/).forEach((line) => {
+        const idx = line.indexOf('=');
+        if (idx <= 0) return;
+        const from = line.slice(0, idx).trim();
+        const to = line.slice(idx + 1).trim();
+        if (from && to) map.set(from, to);
+      });
+      return map;
+    }
+
+    function getDisplayLabel(rawName) {
+      const map = parseLabelAliases(state.settings.labelAliasesText);
+      return map.get(rawName) || rawName;
+    }
 
     function parseCollabMembers(text) {
       return String(text || '')
@@ -753,7 +794,8 @@
           const count = isType
             ? (name === 'すべて' ? state.items.length : state.items.filter((i) => i.contentType === name).length)
             : (name === 'すべて' ? state.items.length : state.items.filter((i) => i.scope === name).length);
-          btn.textContent = `${name} ${count}`;
+          const label = getDisplayLabel(name);
+          btn.textContent = `${label} ${count}`;
           btn.addEventListener('click', () => { onSelect(name); renderAll(); });
           el.appendChild(btn);
         });
@@ -766,8 +808,9 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         const cnt = tag === 'すべて' ? state.items.length : state.items.filter((i) => i.tag === tag).length;
+        const label = getDisplayLabel(tag);
         btn.className = `pill c${idx % 4}` + (state.tag === tag ? ' active' : '');
-        btn.textContent = tag === 'すべて' ? tag : `${tag} ${cnt}`;
+        btn.textContent = tag === 'すべて' ? label : `${label} ${cnt}`;
         btn.addEventListener('click', () => { state.tag = tag; renderAll(); });
         tagEl.appendChild(btn);
       });
@@ -827,9 +870,9 @@
               ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>` : escapeHtml(it.title)}
             </div>
             <div class="item-meta">
-              <span class="tag">${escapeHtml(it.scope || '自ch')}</span>
-              <span class="tag">${escapeHtml(it.contentType || '動画')}</span>
-              ${it.tag ? `<span class="tag">${escapeHtml(it.tag)}</span>` : ''}
+              <span class="tag">${escapeHtml(getDisplayLabel(it.scope || '自ch'))}</span>
+              <span class="tag">${escapeHtml(getDisplayLabel(it.contentType || '動画'))}</span>
+              ${it.tag ? `<span class="tag">${escapeHtml(getDisplayLabel(it.tag))}</span>` : ''}
               ${durText ? `<span class="dur-badge">⏱ ${durText}</span>` : ''}
               ${it.game ? `<span class="tag">🎮 ${escapeHtml(it.game)}</span>` : ''}
               ${it.collab ? `<span class="tag">🤝 ${escapeHtml(it.collab)}</span>` : ''}
@@ -939,6 +982,11 @@
       const hidden = Boolean(state.settings.hideHeaderActions);
       $('headerActions').classList.toggle('hidden', hidden);
       $('toggleActionsBtn').textContent = hidden ? '操作表示' : '操作非表示';
+
+      const axisCollapsed = Boolean(state.settings.collapsedAxisCard);
+      $('axisCollapsible').classList.toggle('hidden', axisCollapsed);
+      $('axisHead').classList.toggle('collapsed', axisCollapsed);
+      $('toggleAxisCardBtn').textContent = axisCollapsed ? '展開する' : '折りたたむ';
 
       const collapsed = Boolean(state.settings.collapsedFilterCard);
       $('filterCollapsible').classList.toggle('hidden', collapsed);
@@ -1129,6 +1177,7 @@
 
     function bindEvents() {
       on('toggleActionsBtn', 'click', () => { state.settings.hideHeaderActions = !state.settings.hideHeaderActions; saveSettings(); renderHeader(); });
+      on('toggleAxisCardBtn', 'click', () => { state.settings.collapsedAxisCard = !state.settings.collapsedAxisCard; saveSettings(); renderHeader(); });
       on('toggleFilterCardBtn', 'click', () => { state.settings.collapsedFilterCard = !state.settings.collapsedFilterCard; saveSettings(); renderHeader(); });
       on('syncBtn', 'click', syncYouTube);
       on('addBtn', 'click', () => openNewModal());
@@ -1138,6 +1187,7 @@
         $('channelIdInput').value = state.settings.channelId || '';
         $('channelIconInput').value = state.settings.channelIcon || '';
         $('preferTitleDateInput').checked = state.settings.preferTitleDate !== false;
+        $('labelAliasesInput').value = state.settings.labelAliasesText || DEFAULT_LABEL_ALIASES;
         $('collabMembersInput').value = state.settings.collabMembersText || DEFAULT_COLLAB_MEMBERS;
         $('customRulesInput').value = state.settings.customRulesText || DEFAULT_RULES;
         $('settingsModal').classList.add('open');
@@ -1149,11 +1199,13 @@
         state.settings.channelId = $('channelIdInput').value.trim();
         state.settings.channelIcon = $('channelIconInput').value.trim();
         state.settings.preferTitleDate = $('preferTitleDateInput').checked;
+        state.settings.labelAliasesText = $('labelAliasesInput').value;
         state.settings.collabMembersText = $('collabMembersInput').value;
         state.settings.customRulesText = $('customRulesInput').value;
         saveSettings(); $('settingsModal').classList.remove('open'); renderAll();
       });
       on('reclassifyBtn', 'click', () => {
+        state.settings.labelAliasesText = $('labelAliasesInput').value;
         state.settings.collabMembersText = $('collabMembersInput').value;
         state.settings.customRulesText = $('customRulesInput').value;
         saveSettings();
@@ -1196,7 +1248,7 @@
       });
 
       on('exportBtn', 'click', () => {
-        const blob = new Blob([JSON.stringify({ items: state.items, customRulesText: state.settings.customRulesText, collabMembersText: state.settings.collabMembersText }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ items: state.items, customRulesText: state.settings.customRulesText, collabMembersText: state.settings.collabMembersText, labelAliasesText: state.settings.labelAliasesText }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `nekoyashiki-miku-log-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1213,6 +1265,7 @@
             state.items = imported;
             if (parsed.customRulesText) state.settings.customRulesText = parsed.customRulesText;
             if (parsed.collabMembersText) state.settings.collabMembersText = parsed.collabMembersText;
+            if (parsed.labelAliasesText) state.settings.labelAliasesText = parsed.labelAliasesText;
             saveSettings();
             saveItems(); renderAll();
           }
