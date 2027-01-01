@@ -104,21 +104,70 @@
     .btn-lavender { background: var(--lavender); color: #fff; border-color: var(--lavender-deep); }
     .btn-danger { background: #FFF0F0; color: #C62828; border-color: #F3B7B7; }
 
-    .top-grid {
+    /* カウントダウン横スライド */
+    .cd-slider-wrap {
+      position: relative;
+    }
+    .cd-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      gap: 10px;
+    }
+    .cd-track::-webkit-scrollbar { display: none; }
+    .cd-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
       display: grid;
-      grid-template-columns: repeat(5, 1fr) 1.45fr;
-      gap: 7px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       align-items: stretch;
     }
-    @media (max-width: 720px) {
-      .top-grid { grid-template-columns: repeat(3, 1fr); }
-      .last-year-box { grid-column: 1 / -1; }
+    .cd-slide.has-last-year {
+      grid-template-columns: repeat(2, 1fr) 1.4fr;
     }
+    @media (max-width: 600px) {
+      .cd-slide.has-last-year {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cd-slide.has-last-year .last-year-box {
+        grid-column: 1 / -1;
+      }
+    }
+    .cd-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      gap: 8px;
+    }
+    .cd-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 auto;
+    }
+    .cd-dot {
+      width: 22px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: #F2C2B6;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .cd-dot.active {
+      width: 34px;
+      background: var(--coral);
+    }
+
     .cd-box {
       background: linear-gradient(180deg, #FFF3EF 0%, #fff 100%);
       border: 1.5px solid #FFAF9C;
       border-radius: 14px;
-      padding: 8px 5px;
+      padding: 8px 6px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -129,10 +178,10 @@
       background: linear-gradient(180deg, #F5F3FF 0%, #fff 100%);
       border-color: #C4BEF5;
     }
-    .cd-label { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
-    .cd-val { font-size: 1.06rem; font-weight: 800; color: var(--coral-deep); }
+    .cd-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    .cd-val { font-size: 1.12rem; font-weight: 800; color: var(--coral-deep); }
     .cd-box.sub .cd-val { color: var(--lavender-deep); }
-    .cd-date { font-size: 0.66rem; color: var(--muted); }
+    .cd-date { font-size: 0.68rem; color: var(--muted); }
     .last-year-box {
       background: linear-gradient(135deg, #FFF4F1 0%, #F5F3FF 100%);
       border: 1.5px solid #FFB3A2;
@@ -213,23 +262,30 @@
     .view-toggle button { border: none; border-radius: 0; background: transparent; color: var(--coral-deep); padding: 5px 11px; font-size: 0.74rem; }
     .view-toggle button.active { background: var(--coral); color: #fff; }
 
+    /* タブ横スライド */
     .tab-bar {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
       background: #FFF7F4;
       border: 1.5px solid #FFB4A2;
       border-radius: 16px;
       padding: 6px;
     }
+    .tab-bar::-webkit-scrollbar { display: none; }
     .tab-btn {
-      flex: 1 1 140px;
-      padding: 7px 10px;
-      font-size: 0.78rem;
+      flex: 0 0 auto;
+      min-width: 128px;
+      scroll-snap-align: start;
+      padding: 8px 14px;
+      font-size: 0.8rem;
       border-radius: 12px;
       border: 1.5px solid transparent;
       background: transparent;
       color: var(--text);
+      white-space: nowrap;
     }
     .tab-btn.active {
       background: var(--coral);
@@ -403,45 +459,58 @@
         <button id="addBtn" class="btn-ghost" type="button">+ 追加</button>
         <button id="settingsBtn" class="btn-ghost" type="button">⚙ 設定</button>
         <button id="exportBtn" class="btn-ghost" type="button">JSON書出</button>
+        <button id="exportScTxtBtn" class="btn-ghost" type="button">スパチャTXT</button>
         <button id="importBtn" class="btn-ghost" type="button">JSON読込</button>
         <input id="importFile" type="file" accept="application/json" class="hidden">
       </div>
     </section>
 
-    <section class="card">
-      <div class="top-grid">
-        <div class="cd-box">
-          <div class="cd-label">デビューから</div>
-          <div id="debutDays" class="cd-val">-</div>
-          <div class="cd-date">2025/8/14</div>
-        </div>
-        <div class="cd-box">
-          <div class="cd-label">2周年まで</div>
-          <div id="annivDays" class="cd-val">-</div>
-          <div class="cd-date">2027/8/14</div>
-        </div>
-        <div class="cd-box">
-          <div class="cd-label">誕生日まで</div>
-          <div id="bdayDays" class="cd-val">-</div>
-          <div class="cd-date">2027/3/27</div>
-        </div>
-        <div class="cd-box sub" onclick="openSettingsModal()">
-          <div class="cd-label">メンシ継続</div>
-          <div id="membershipDays" class="cd-val">未設定</div>
-          <div id="membershipDateText" class="cd-date">タップで入力</div>
-        </div>
-        <div class="cd-box sub" onclick="openSettingsModal()">
-          <div class="cd-label">FC継続</div>
-          <div id="fanclubDays" class="cd-val">未設定</div>
-          <div id="fanclubDateText" class="cd-date">タップで入力</div>
-        </div>
-        <div class="last-year-box">
-          <img id="lastYearThumb" class="last-year-thumb" alt="去年の今日サムネイル">
-          <div class="last-year-text">
-            <div class="last-year-tag">去年の今日</div>
-            <div id="lastYearBanner" class="last-year-title">該当する記録はありません</div>
+    <section class="card cd-slider-wrap">
+      <div id="cdTrack" class="cd-track" aria-label="カウントダウン・継続日数スライド">
+        <div class="cd-slide">
+          <div class="cd-box">
+            <div class="cd-label">デビューから</div>
+            <div id="debutDays" class="cd-val">-</div>
+            <div class="cd-date">2025/8/14</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-label">2周年まで</div>
+            <div id="annivDays" class="cd-val">-</div>
+            <div class="cd-date">2027/8/14</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-label">誕生日まで</div>
+            <div id="bdayDays" class="cd-val">-</div>
+            <div class="cd-date">2027/3/27</div>
           </div>
         </div>
+        <div class="cd-slide has-last-year">
+          <div class="cd-box sub" onclick="openSettingsModal()">
+            <div class="cd-label">メンシ継続</div>
+            <div id="membershipDays" class="cd-val">未設定</div>
+            <div id="membershipDateText" class="cd-date">タップで入力</div>
+          </div>
+          <div class="cd-box sub" onclick="openSettingsModal()">
+            <div class="cd-label">FC継続</div>
+            <div id="fanclubDays" class="cd-val">未設定</div>
+            <div id="fanclubDateText" class="cd-date">タップで入力</div>
+          </div>
+          <div class="last-year-box">
+            <img id="lastYearThumb" class="last-year-thumb" alt="去年の今日サムネイル">
+            <div class="last-year-text">
+              <div class="last-year-tag">去年の今日</div>
+              <div id="lastYearBanner" class="last-year-title">該当する記録はありません</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cd-nav-row">
+        <button id="cdPrevBtn" class="btn-light btn-mini" type="button">◀</button>
+        <div class="cd-dots">
+          <button type="button" class="cd-dot active" data-slide="0" aria-label="記念日カウントダウン"></button>
+          <button type="button" class="cd-dot" data-slide="1" aria-label="メンシ・FC継続日数"></button>
+        </div>
+        <button id="cdNextBtn" class="btn-light btn-mini" type="button">▶</button>
       </div>
     </section>
 
@@ -625,6 +694,7 @@
     const DEFAULT_RULES = '歌ってみた=歌ってみた';
     const DEFAULT_COLLAB_MEMBERS = '';
     const DEFAULT_LABEL_ALIASES = '';
+    const TAB_ORDER = ['all', 'superchat', 'membership', 'fanclub'];
     const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#FFE2DA"/><circle cx="50" cy="38" r="16" fill="#FF8C73"/><path d="M20 86c4-18 18-26 30-26s26 8 30 26" fill="#FF8C73"/></svg>'
     );
@@ -667,6 +737,7 @@
         collapsedFilterCard: false,
         preferTitleDate: true
       },
+      cdSlide: 0,
       activeTab: 'all',
       scope: 'すべて',
       contentType: 'すべて',
@@ -855,6 +926,25 @@
       return { y: m[1], md: `${m[2]}/${m[3]}`, w: `(${wdays[d.getDay()]})` };
     }
 
+    function goCdSlide(index) {
+      const track = $('cdTrack');
+      if (!track) return;
+      const clamped = Math.max(0, Math.min(1, index));
+      state.cdSlide = clamped;
+      track.scrollTo({ left: clamped * track.clientWidth, behavior: 'smooth' });
+      document.querySelectorAll('.cd-dot').forEach((dot) => {
+        dot.classList.toggle('active', Number(dot.dataset.slide) === clamped);
+      });
+    }
+
+    function setActiveTab(tab) {
+      if (!TAB_ORDER.includes(tab)) return;
+      state.activeTab = tab;
+      renderAll();
+      const activeBtn = document.querySelector(`#activityTabs .tab-btn[data-tab="${tab}"]`);
+      if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
     function updateCountdown() {
       const today = new Date();
       const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -999,7 +1089,7 @@
         banner.innerHTML = `
           <div>
             <div class="milestone-main">💎 メンバーシップ加入日: ${escapeHtml(dateStr)}（${daysStr}）</div>
-            <div class="milestone-sub">設定から日付を変更すると経過日数が自動更新されます</div>
+            <div class="milestone-sub">左右スワイプでタブ切替できます</div>
           </div>
           <button type="button" class="btn-lavender btn-mini" onclick="openSettingsModal()">加入日を編集</button>
         `;
@@ -1400,6 +1490,24 @@
       on('toggleActionsBtn', 'click', () => { state.settings.hideHeaderActions = !state.settings.hideHeaderActions; saveSettings(); renderHeader(); });
       on('toggleAxisCardBtn', 'click', () => { state.settings.collapsedAxisCard = !state.settings.collapsedAxisCard; saveSettings(); renderHeader(); });
       on('toggleFilterCardBtn', 'click', () => { state.settings.collapsedFilterCard = !state.settings.collapsedFilterCard; saveSettings(); renderHeader(); });
+
+      // カウントダウンスライド操作
+      on('cdPrevBtn', 'click', () => goCdSlide(state.cdSlide - 1));
+      on('cdNextBtn', 'click', () => goCdSlide(state.cdSlide + 1));
+      document.querySelectorAll('.cd-dot').forEach((dot) => {
+        dot.addEventListener('click', () => goCdSlide(Number(dot.dataset.slide) || 0));
+      });
+      const cdTrack = $('cdTrack');
+      if (cdTrack) {
+        cdTrack.addEventListener('scroll', () => {
+          const idx = Math.round(cdTrack.scrollLeft / Math.max(1, cdTrack.clientWidth));
+          state.cdSlide = Math.max(0, Math.min(1, idx));
+          document.querySelectorAll('.cd-dot').forEach((dot) => {
+            dot.classList.toggle('active', Number(dot.dataset.slide) === state.cdSlide);
+          });
+        }, { passive: true });
+      }
+
       on('syncBtn', 'click', syncYouTube);
       on('addBtn', 'click', () => openNewModal());
       on('settingsBtn', 'click', openSettingsModal);
@@ -1432,11 +1540,31 @@
       });
 
       document.querySelectorAll('#activityTabs .tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeTab = btn.dataset.tab || 'all';
-          renderAll();
-        });
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab || 'all'));
       });
+
+      // 一覧エリアの左右スワイプでタブ切り替え
+      const listView = $('listView');
+      if (listView) {
+        let sx = 0;
+        let sy = 0;
+        listView.addEventListener('touchstart', (e) => {
+          const t = e.touches && e.touches[0];
+          if (!t) return;
+          sx = t.clientX;
+          sy = t.clientY;
+        }, { passive: true });
+        listView.addEventListener('touchend', (e) => {
+          const t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - sx;
+          const dy = t.clientY - sy;
+          if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+          const cur = TAB_ORDER.indexOf(state.activeTab);
+          if (dx < 0 && cur < TAB_ORDER.length - 1) setActiveTab(TAB_ORDER[cur + 1]);
+          if (dx > 0 && cur > 0) setActiveTab(TAB_ORDER[cur - 1]);
+        }, { passive: true });
+      }
 
       on('titleSearch', 'input', (e) => { state.search = e.target.value; renderAll(); });
       on('clearSearchBtn', 'click', () => { state.search = ''; $('titleSearch').value = ''; renderAll(); });
@@ -1469,6 +1597,29 @@
       });
       on('calAddForDayBtn', 'click', () => {
         if (state.highlightDate) openNewModal(state.highlightDate);
+      });
+
+      on('exportScTxtBtn', 'click', () => {
+        const scItems = state.items
+          .filter((it) => it && it.sc && it.sc.enabled)
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+        const totalYen = scItems.reduce((sum, it) => sum + (Number(it.sc.amount) || 0), 0);
+        const lines = [
+          `${state.settings.appTitle || DEFAULT_TITLE} スパチャまとめ`,
+          `件数: ${scItems.length}件 / 合計: ¥${totalYen.toLocaleString('ja-JP')}`,
+          '----------------------------------------',
+          ...scItems.map((it) => {
+            const amt = it.sc.amount ? `¥${Number(it.sc.amount).toLocaleString('ja-JP')}` : '金額未入力';
+            const note = it.sc.note ? `\n  メモ: ${it.sc.note}` : '';
+            return `[${it.date || '-'}] ${amt} - ${it.title || '(無題)'}${note}`;
+          })
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `superchat-${new Date().toISOString().slice(0, 10)}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       });
 
       on('exportBtn', 'click', () => {
