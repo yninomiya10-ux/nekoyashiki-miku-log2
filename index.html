@@ -11,6 +11,7 @@
       --coral-soft: #FFF1ED;
       --coral-mid: #FFD4C9;
       --lavender: #9992E8;
+      --lavender-deep: #766ED4;
       --lavender-soft: #F3F1FF;
       --bg: #EEAEA0;
       --card: #FFFDFC;
@@ -100,10 +101,9 @@
     .btn-coral { background: var(--coral); color: #fff; border-color: var(--coral-deep); }
     .btn-light { background: #FFF5F2; color: var(--coral-deep); border-color: #FFB4A2; }
     .btn-ghost { background: rgba(255, 255, 255, 0.95); color: var(--coral-deep); border-color: #fff; }
-    .btn-lavender { background: var(--lavender); color: #fff; border-color: #7D75D8; }
+    .btn-lavender { background: var(--lavender); color: #fff; border-color: var(--lavender-deep); }
     .btn-danger { background: #FFF0F0; color: #C62828; border-color: #F3B7B7; }
 
-    /* カウントダウン＋去年の今日（参考レイアウト準拠） */
     .top-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr) 1.35fr;
@@ -138,43 +138,24 @@
       min-width: 0;
     }
     .last-year-thumb {
-      width: 58px;
-      height: 40px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid #FFB3A2;
-      background: #FFE5DE;
-      flex-shrink: 0;
+      width: 58px; height: 40px; border-radius: 8px; object-fit: cover;
+      border: 1px solid #FFB3A2; background: #FFE5DE; flex-shrink: 0;
     }
     .last-year-text { min-width: 0; font-size: 0.76rem; }
     .last-year-tag { font-weight: 800; color: var(--coral-deep); font-size: 0.72rem; }
-    .last-year-title {
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .last-year-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1.8px solid #F2B5A5;
-      background: #fff;
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding: 6px 11px; border-radius: 999px; border: 1.8px solid #F2B5A5;
+      background: #fff; color: var(--text); font-size: 0.8rem; font-weight: 700;
     }
-    .pill.c0 { border-color: #66B89A; color: #266A53; }
+    .pill.c0 { border-color: #FF8C73; color: #C64D34; }
     .pill.c1 { border-color: #F2A359; color: #9A5516; }
     .pill.c2 { border-color: #9992E8; color: #544CB5; }
     .pill.c3 { border-color: #E384A6; color: #9A3B5E; }
-    .pill.active {
-      background: var(--coral);
-      color: #fff;
-      border-color: var(--coral-deep);
-    }
-    .pill.type-pill.active { background: var(--lavender); border-color: #7D75D8; }
+    .pill.active { background: var(--coral); color: #fff; border-color: var(--coral-deep); }
+    .pill.type-pill.active { background: var(--lavender); border-color: var(--lavender-deep); }
 
     .filter-card {
       background: linear-gradient(180deg, #FFF4F1 0%, var(--card) 100%);
@@ -184,120 +165,77 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 8px;
       font-weight: 800;
       color: var(--coral-deep);
     }
-    .select-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .filter-head-right { display: flex; align-items: center; gap: 8px; }
+    .btn-mini { padding: 4px 10px; font-size: 0.76rem; border-radius: 999px; }
+
+    .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     @media (max-width: 560px) { .select-grid { grid-template-columns: 1fr; } }
     select { padding: 8px 10px; width: 100%; }
     .search-wrap { position: relative; display: flex; align-items: center; margin-top: 8px; }
     .search-wrap input { width: 100%; padding: 8px 34px 8px 12px; }
-    .search-clear {
-      position: absolute; right: 6px; padding: 2px 8px; border: none; background: transparent; color: var(--muted);
-    }
+    .search-clear { position: absolute; right: 6px; padding: 2px 8px; border: none; background: transparent; color: var(--muted); }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; margin-top: 8px; }
 
     .toolbar-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px;
     }
-    .view-toggle {
-      display: inline-flex;
-      border: 1.5px solid var(--coral);
-      border-radius: 999px;
-      overflow: hidden;
-      background: #fff;
-    }
+    .view-toggle { display: inline-flex; border: 1.5px solid var(--coral); border-radius: 999px; overflow: hidden; background: #fff; }
     .view-toggle button { border: none; border-radius: 0; background: transparent; color: var(--coral-deep); padding: 6px 13px; }
     .view-toggle button.active { background: var(--coral); color: #fff; }
 
     .summary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--coral-soft);
-      border: 1.5px solid #FFB3A2;
-      border-radius: 14px;
-      padding: 9px 12px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--coral-deep);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      background: var(--coral-soft); border: 1.5px solid #FFB3A2; border-radius: 14px;
+      padding: 9px 12px; font-size: 0.84rem; font-weight: 800; color: var(--coral-deep);
     }
 
-    /* 月別アコーディオン（参考レイアウト準拠） */
+    /* 月別アコーディオン：緑を廃止しコーラル＆ラベンダーに統一 */
     .month-group {
-      border: 2px solid #88C6AF;
+      border: 2px solid #FFA591;
       border-radius: 18px;
       overflow: hidden;
       background: #FFFDFC;
       margin-bottom: 10px;
     }
-    .month-group:nth-child(even) { border-color: #FF9F89; }
+    .month-group:nth-child(even) { border-color: #B4AEEB; }
     .month-header {
-      width: 100%;
-      border: none;
-      border-radius: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      width: 100%; border: none; border-radius: 0;
+      display: flex; align-items: center; justify-content: space-between;
       padding: 10px 14px;
-      background: linear-gradient(90deg, #57A88C 0%, #7CC2A9 100%);
-      color: #fff;
-      text-align: left;
+      background: linear-gradient(90deg, var(--coral-deep) 0%, var(--coral) 100%);
+      color: #fff; text-align: left;
     }
     .month-group:nth-child(even) .month-header {
-      background: linear-gradient(90deg, var(--coral-deep) 0%, var(--coral) 100%);
+      background: linear-gradient(90deg, var(--lavender-deep) 0%, var(--lavender) 100%);
     }
     .month-title-wrap { display: flex; align-items: baseline; gap: 8px; }
     .month-num { font-size: 1.15rem; font-weight: 800; }
-    .month-year { font-size: 0.82rem; opacity: 0.92; }
+    .month-year { font-size: 0.82rem; opacity: 0.94; }
     .month-right { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
     .month-count { background: rgba(255, 255, 255, 0.25); padding: 2px 9px; border-radius: 999px; }
     .month-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 
     .item-card {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      background: #fff;
-      border: 1.5px solid #F0C3B7;
-      border-left: 5px solid var(--coral);
-      border-radius: 14px;
-      padding: 8px;
+      display: flex; gap: 8px; align-items: center;
+      background: #fff; border: 1.5px solid #F0C3B7; border-left: 5px solid var(--coral);
+      border-radius: 14px; padding: 8px;
     }
     .date-col {
-      width: 52px;
-      flex-shrink: 0;
-      text-align: center;
-      background: var(--coral-soft);
-      border: 1px solid #FFB5A4;
-      border-radius: 10px;
-      padding: 4px 2px;
-      line-height: 1.12;
+      width: 54px; flex-shrink: 0; text-align: center;
+      background: var(--coral-soft); border: 1px solid #FFB5A4; border-radius: 10px;
+      padding: 4px 2px; line-height: 1.12;
     }
     .date-y { font-size: 0.66rem; font-weight: 800; color: var(--coral-deep); }
     .date-md { font-size: 0.84rem; font-weight: 800; }
     .date-w { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
 
     .thumb-box {
-      width: 92px;
-      height: 54px;
-      border-radius: 9px;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: #FFE5DE;
-      border: 1px solid #F2C4B8;
+      width: 92px; height: 54px; border-radius: 9px; overflow: hidden;
+      flex-shrink: 0; background: #FFE5DE; border: 1px solid #F2C4B8;
     }
     .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     @media (max-width: 500px) { .thumb-box { width: 76px; height: 46px; } }
@@ -307,30 +245,16 @@
     .item-title a { color: var(--text); text-decoration: none; }
     .item-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: 0.72rem; }
     .tag {
-      background: var(--lavender-soft);
-      color: #554DB8;
-      border: 1px solid #D4D0FA;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-weight: 700;
+      background: var(--lavender-soft); color: #554DB8; border: 1px solid #D4D0FA;
+      padding: 1px 7px; border-radius: 999px; font-weight: 700;
     }
     .sc-badge {
-      background: var(--gold-soft);
-      color: #875F00;
-      border: 1px solid #F3C94B;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-weight: 800;
+      background: var(--gold-soft); color: #875F00; border: 1px solid #F3C94B;
+      padding: 1px 7px; border-radius: 999px; font-weight: 800;
     }
     .sc-note {
-      margin-top: 5px;
-      background: #FFFDF2;
-      border-left: 3px solid var(--gold);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      color: #5E4A14;
-      white-space: pre-wrap;
+      margin-top: 5px; background: #FFFDF2; border-left: 3px solid var(--gold);
+      padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; color: #5E4A14; white-space: pre-wrap;
     }
     .item-actions button { padding: 5px 8px; font-size: 0.74rem; }
 
@@ -430,10 +354,13 @@
     <section class="card filter-card">
       <div class="filter-head">
         <span>● 絞り込み</span>
-        <span id="totalCountBadge">全0件</span>
+        <div class="filter-head-right">
+          <span id="totalCountBadge">全0件</span>
+          <button id="toggleFilterCardBtn" class="btn-light btn-mini" type="button">折りたたむ</button>
+        </div>
       </div>
-      <div id="tagPills" class="pill-row"></div>
-      <div class="filter-body">
+      <div id="filterCollapsible">
+        <div id="tagPills" class="pill-row"></div>
         <div class="search-wrap">
           <input id="titleSearch" type="text" placeholder="タイトル・ゲーム・コラボ相手で検索（スペースでAND）">
           <button id="clearSearchBtn" class="search-clear" type="button" aria-label="検索クリア">×</button>
@@ -473,9 +400,7 @@
       <span id="scSummary">💛 スパチャ 0回 / ¥0</span>
     </section>
 
-    <section id="listView">
-      <div id="itemList"></div>
-    </section>
+    <section id="listView"><div id="itemList"></div></section>
 
     <section id="calendarView" class="card hidden">
       <div class="cal-controls">
@@ -546,6 +471,10 @@
       <label>YouTube Data API v3 キー（ブラウザ内のみ保存）<input id="apiKeyInput" type="text" placeholder="AIza..."></label>
       <label>チャンネルID<input id="channelIdInput" type="text" placeholder="UC..."></label>
       <label>チャンネルアイコンURL（手動上書き・任意）<input id="channelIconInput" type="text" placeholder="https://..."></label>
+      <label class="check-row">
+        <input id="preferTitleDateInput" type="checkbox">
+        <span>同期時にタイトル内の日付（例: 2027年1月2日）を優先する</span>
+      </label>
       <label>カスタム自動分類ルール（1行1ルール：キーワード1,キーワード2=タグ名）
         <textarea id="customRulesInput" rows="5" placeholder="歌ってみた,cover=歌ってみた&#10;ホラゲ,ホラー=ゲーム"></textarea>
       </label>
@@ -574,7 +503,15 @@
 
     const state = {
       items: [],
-      settings: { apiKey: '', channelId: '', channelIcon: '', customRulesText: DEFAULT_RULES, hideHeaderActions: false },
+      settings: {
+        apiKey: '',
+        channelId: '',
+        channelIcon: '',
+        customRulesText: DEFAULT_RULES,
+        hideHeaderActions: false,
+        collapsedFilterCard: false,
+        preferTitleDate: true
+      },
       scope: 'すべて',
       contentType: 'すべて',
       tag: 'すべて',
@@ -594,6 +531,37 @@
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
     const normalizeText = (v) => String(v || '').normalize('NFKC').toLowerCase().trim();
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    function isoToJstDateStr(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(d);
+      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    function extractTitleDate(title, fallbackDate) {
+      const t = String(title || '').normalize('NFKC');
+      const full = /(20\d{2})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})/.exec(t);
+      if (full) {
+        return `${full[1]}-${String(full[2]).padStart(2, '0')}-${String(full[3]).padStart(2, '0')}`;
+      }
+      const md = /(?:^|[^\d])(\d{1,2})\s*[月\/]\s*(\d{1,2})\s*日?/.exec(t);
+      if (md && /^\d{4}-\d{2}-\d{2}$/.test(fallbackDate || '')) {
+        const baseY = Number(fallbackDate.slice(0, 4));
+        const baseM = Number(fallbackDate.slice(5, 7));
+        const m = Number(md[1]);
+        const d = Number(md[2]);
+        let y = baseY;
+        if (baseM === 12 && m === 1) y = baseY + 1;
+        if (baseM === 1 && m === 12) y = baseY - 1;
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+      return fallbackDate || '';
+    }
 
     function extractYouTubeId(url) {
       const m = /(?:v=|\/shorts\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(String(url || ''));
@@ -878,6 +846,11 @@
       const hidden = Boolean(state.settings.hideHeaderActions);
       $('headerActions').classList.toggle('hidden', hidden);
       $('toggleActionsBtn').textContent = hidden ? '操作表示' : '操作非表示';
+
+      const collapsed = Boolean(state.settings.collapsedFilterCard);
+      $('filterCollapsible').classList.toggle('hidden', collapsed);
+      $('toggleFilterCardBtn').textContent = collapsed ? '展開する' : '折りたたむ';
+
       const oldest = state.items.map((i) => i.date).filter(Boolean).sort()[0];
       $('statusText').textContent = state.items.length ? `保存済み ${state.items.length}件（最古: ${oldest || '-'}）` : '未同期（同期または+追加で開始）';
     }
@@ -987,9 +960,11 @@
             if (!vid) return;
             videoIds.push(vid);
             const t = it.snippet.thumbnails || {};
+            const jstDate = isoToJstDateStr(it.snippet.publishedAt);
+            const finalDate = state.settings.preferTitleDate ? extractTitleDate(it.snippet.title, jstDate) : jstDate;
             baseMap.set(vid, {
               title: it.snippet.title,
-              date: (it.snippet.publishedAt || '').slice(0, 10),
+              date: finalDate,
               url: `https://www.youtube.com/watch?v=${vid}`,
               thumbnail: (t.medium && t.medium.url) || (t.high && t.high.url) || (t.default && t.default.url) || ''
             });
@@ -1051,12 +1026,14 @@
 
     function bindEvents() {
       on('toggleActionsBtn', 'click', () => { state.settings.hideHeaderActions = !state.settings.hideHeaderActions; saveSettings(); renderHeader(); });
+      on('toggleFilterCardBtn', 'click', () => { state.settings.collapsedFilterCard = !state.settings.collapsedFilterCard; saveSettings(); renderHeader(); });
       on('syncBtn', 'click', syncYouTube);
       on('addBtn', 'click', () => openNewModal());
       on('settingsBtn', 'click', () => {
         $('apiKeyInput').value = state.settings.apiKey || '';
         $('channelIdInput').value = state.settings.channelId || '';
         $('channelIconInput').value = state.settings.channelIcon || '';
+        $('preferTitleDateInput').checked = state.settings.preferTitleDate !== false;
         $('customRulesInput').value = state.settings.customRulesText || DEFAULT_RULES;
         $('settingsModal').classList.add('open');
       });
@@ -1065,6 +1042,7 @@
         state.settings.apiKey = $('apiKeyInput').value.trim();
         state.settings.channelId = $('channelIdInput').value.trim();
         state.settings.channelIcon = $('channelIconInput').value.trim();
+        state.settings.preferTitleDate = $('preferTitleDateInput').checked;
         state.settings.customRulesText = $('customRulesInput').value;
         saveSettings(); $('settingsModal').classList.remove('open'); renderAll();
       });
