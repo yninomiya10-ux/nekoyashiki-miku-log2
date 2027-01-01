@@ -487,6 +487,9 @@
         <input id="preferTitleDateInput" type="checkbox">
         <span>同期時にタイトル内の日付（例: 2027年1月2日）を優先する</span>
       </label>
+      <label>コラボ相手リスト（1行1名・カンマ区切り可：含まれていたらコラボ雑談に判定）
+        <textarea id="collabMembersInput" rows="4" placeholder="同期メンバー名&#10;先輩メンバー名"></textarea>
+      </label>
       <label>カスタム自動分類ルール（1行1ルール：キーワード1,キーワード2=タグ名）
         <textarea id="customRulesInput" rows="5" placeholder="歌ってみた,cover=歌ってみた&#10;ホラゲ,ホラー=ゲーム"></textarea>
       </label>
@@ -503,6 +506,7 @@
     const SETTINGS_KEY = 'mikulog_settings_v1';
     const DEFAULT_TITLE = '猫屋敷美紅 活動ログ';
     const DEFAULT_RULES = '歌ってみた=歌ってみた';
+    const DEFAULT_COLLAB_MEMBERS = '';
     const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#FFE2DA"/><circle cx="50" cy="38" r="16" fill="#FF8C73"/><path d="M20 86c4-18 18-26 30-26s26 8 30 26" fill="#FF8C73"/></svg>'
     );
@@ -522,7 +526,7 @@
       { keys: ['開封', 'グッズ', 'unboxing'], tag: '開封' },
       { keys: ['ダジャレ', '駄洒落'], tag: 'ダジャレ' },
       { keys: ['演奏', 'ピアノ', 'ギター'], tag: '演奏' },
-      { keys: ['コラボ', 'with', '／', '/'], tag: 'コラボ雑談' },
+      { keys: ['コラボ', 'with'], tag: 'コラボ雑談' },
       { keys: ['雑談', '振り返り', 'マシュマロ', '質問箱'], tag: 'ソロ雑談' },
       { keys: ['企画', '大会', '選手権', '凸待ち', '耐久'], tag: '企画' },
       { keys: ['ゲーム', '実況', 'プレイ', 'ホラー', 'APEX', 'VALORANT', 'Minecraft', '原神', '8番出口'], tag: 'ゲーム' }
@@ -536,6 +540,7 @@
         channelId: '',
         channelIcon: '',
         customRulesText: DEFAULT_RULES,
+        collabMembersText: DEFAULT_COLLAB_MEMBERS,
         hideHeaderActions: false,
         collapsedFilterCard: false,
         preferTitleDate: true
@@ -559,6 +564,22 @@
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
     const normalizeText = (v) => String(v || '').normalize('NFKC').toLowerCase().trim();
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    function parseCollabMembers(text) {
+      return String(text || '')
+        .split(/[\r\n,、]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length);
+    }
+
+    function matchCollabMember(text, members) {
+      const hay = normalizeText(text);
+      for (const name of members) {
+        if (hay.includes(normalizeText(name))) return name;
+      }
+      return '';
+    }
 
     function formatDuration(sec) {
       const s = Math.max(0, Number(sec) || 0);
@@ -601,12 +622,12 @@
       return fallbackDate || '';
     }
 
-    function extractCollabFromTitle(title) {
+    function extractCollabFromTitle(title, members) {
+      const matched = matchCollabMember(title, members || []);
+      if (matched) return matched;
       const t = String(title || '');
       const m = /(?:with|×|x|コラボ[:：]?)\s*([^\s【】()（）/／]+)/i.exec(t);
       if (m && m[1]) return m[1].trim();
-      const slash = /[／/]\s*([^】\s]+)/.exec(t);
-      if (slash && slash[1] && !/にじさんじ/.test(slash[1])) return slash[1].trim();
       return '';
     }
 
@@ -641,12 +662,19 @@
       return rules;
     }
 
-    function classifyByRules(item, rules) {
+    function classifyByRules(item, rules, members) {
       if (item.locked) return item.tag || 'その他';
       const hay = normalizeText([item.title, item.game, item.collab].join(' '));
       for (const r of rules) if (hay.includes(r.key)) return r.tag;
       for (const fb of FALLBACK_TAG_RULES) {
+        if (fb.tag === 'コラボ雑談') continue;
         if (fb.keys.some((k) => hay.includes(normalizeText(k)))) return fb.tag;
+      }
+      if (matchCollabMember([item.title, item.game, item.collab].join(' '), members || [])) {
+        return 'コラボ雑談';
+      }
+      if (['コラボ', 'with'].some((k) => hay.includes(normalizeText(k)))) {
+        return 'コラボ雑談';
       }
       return item.tag || 'その他';
     }
@@ -1046,6 +1074,7 @@
 
         const existingMap = new Map(state.items.map((it) => [it.id, it]));
         const rules = parseRules(state.settings.customRulesText);
+        const members = parseCollabMembers(state.settings.collabMembersText);
         videoIds.forEach((vid) => {
           const base = baseMap.get(vid);
           const detail = detailMap.get(vid);
@@ -1054,10 +1083,10 @@
           const contentType = isLive ? 'ライブ' : (dur > 0 && dur <= 60 ? 'ショート' : '動画');
           const prev = existingMap.get(vid);
           const game = (prev && prev.game) || extractGameFromTitle(base.title);
-          const collab = (prev && prev.collab) || extractCollabFromTitle(base.title);
+          const collab = (prev && prev.collab) || extractCollabFromTitle(base.title, members);
           const nextTag = (prev && prev.locked)
             ? prev.tag
-            : classifyByRules({ title: base.title, game, collab, tag: '' }, rules);
+            : classifyByRules({ title: base.title, game, collab, tag: '' }, rules, members);
 
           existingMap.set(vid, {
             id: vid,
@@ -1083,12 +1112,13 @@
 
     function reclassifyExisting() {
       const rules = parseRules(state.settings.customRulesText);
+      const members = parseCollabMembers(state.settings.collabMembersText);
       let updated = 0;
       state.items = state.items.map((it) => {
         if (it.locked) return it;
         const game = it.game || extractGameFromTitle(it.title);
-        const collab = it.collab || extractCollabFromTitle(it.title);
-        const nextTag = classifyByRules({ ...it, game, collab, tag: '' }, rules);
+        const collab = it.collab || extractCollabFromTitle(it.title, members);
+        const nextTag = classifyByRules({ ...it, game, collab, tag: '' }, rules, members);
         if (nextTag !== it.tag || game !== it.game || collab !== it.collab) updated++;
         return { ...it, game, collab, tag: nextTag };
       });
@@ -1108,6 +1138,7 @@
         $('channelIdInput').value = state.settings.channelId || '';
         $('channelIconInput').value = state.settings.channelIcon || '';
         $('preferTitleDateInput').checked = state.settings.preferTitleDate !== false;
+        $('collabMembersInput').value = state.settings.collabMembersText || DEFAULT_COLLAB_MEMBERS;
         $('customRulesInput').value = state.settings.customRulesText || DEFAULT_RULES;
         $('settingsModal').classList.add('open');
       });
@@ -1118,10 +1149,16 @@
         state.settings.channelId = $('channelIdInput').value.trim();
         state.settings.channelIcon = $('channelIconInput').value.trim();
         state.settings.preferTitleDate = $('preferTitleDateInput').checked;
+        state.settings.collabMembersText = $('collabMembersInput').value;
         state.settings.customRulesText = $('customRulesInput').value;
         saveSettings(); $('settingsModal').classList.remove('open'); renderAll();
       });
-      on('reclassifyBtn', 'click', () => { state.settings.customRulesText = $('customRulesInput').value; saveSettings(); reclassifyExisting(); });
+      on('reclassifyBtn', 'click', () => {
+        state.settings.collabMembersText = $('collabMembersInput').value;
+        state.settings.customRulesText = $('customRulesInput').value;
+        saveSettings();
+        reclassifyExisting();
+      });
       on('cancelItemBtn', 'click', () => $('itemModal').classList.remove('open'));
       on('saveItemBtn', 'click', saveItemFromModal);
       on('deleteItemBtn', 'click', () => {
@@ -1159,7 +1196,7 @@
       });
 
       on('exportBtn', 'click', () => {
-        const blob = new Blob([JSON.stringify({ items: state.items, customRulesText: state.settings.customRulesText }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ items: state.items, customRulesText: state.settings.customRulesText, collabMembersText: state.settings.collabMembersText }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `nekoyashiki-miku-log-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1174,7 +1211,9 @@
           const imported = Array.isArray(parsed) ? parsed : (parsed.items || []);
           if (Array.isArray(imported)) {
             state.items = imported;
-            if (parsed.customRulesText) { state.settings.customRulesText = parsed.customRulesText; saveSettings(); }
+            if (parsed.customRulesText) state.settings.customRulesText = parsed.customRulesText;
+            if (parsed.collabMembersText) state.settings.collabMembersText = parsed.collabMembersText;
+            saveSettings();
             saveItems(); renderAll();
           }
         } catch (_) { alert('JSONの読み込みに失敗しました。'); }
