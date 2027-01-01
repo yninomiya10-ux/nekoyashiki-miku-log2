@@ -4,7 +4,7 @@ import re
 from datetime import datetime, timezone, timedelta
 from urllib.request import Request, urlopen
 
-# ▼ ここをチャンネルID（UC...）に書き換えてください
+# ▼ ここを猫屋敷美紅のチャンネルID（UC...）に書き換えてください
 CHANNEL_ID = "UCaAu0DXNSPXCZPg6iHVwRVw"
 
 OUTPUT_FILE = "posts.json"
@@ -26,8 +26,9 @@ def fetch_html(url):
     req = Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
-            "Accept-Language": "ja-JP,ja;q=0.9",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "Accept-Language": "ja-JP,ja;q=0.9,en;q=0.8",
+            "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+417",
         },
     )
     with urlopen(req, timeout=20) as res:
@@ -35,12 +36,19 @@ def fetch_html(url):
 
 
 def extract_yt_initial_data(html):
-    m = re.search(r"var ytInitialData = ({.*?});</script>", html)
-    if not m:
-        m = re.search(r"ytInitialData\s*=\s*({.*?});", html)
-    if not m:
-        return None
-    return json.loads(m.group(1))
+    patterns = [
+        r"var ytInitialData = ({.*?});</script>",
+        r"window\[\"ytInitialData\"\] = ({.*?});",
+        r"ytInitialData\s*=\s*({.*?});",
+    ]
+    for pat in patterns:
+        m = re.search(pat, html, re.S)
+        if m:
+            try:
+                return json.loads(m.group(1))
+            except Exception:
+                continue
+    return None
 
 
 def find_posts(obj, found):
@@ -100,6 +108,18 @@ def parse_post_renderer(p, now_jst):
     }
 
 
+def save_output(existing, now_jst):
+    items_sorted = sorted(existing.values(), key=lambda x: x.get("date", ""), reverse=True)
+    out = {
+        "updatedAt": now_jst.isoformat(),
+        "count": len(items_sorted),
+        "items": items_sorted,
+    }
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+    return len(items_sorted)
+
+
 def main():
     if "xxxx" in CHANNEL_ID:
         raise SystemExit("fetch_posts.py の CHANNEL_ID を実際のチャンネルID（UC...）に書き換えてください。")
@@ -107,11 +127,25 @@ def main():
     existing = load_existing()
     now_jst = datetime.now(JST)
 
-    url = f"https://www.youtube.com/channel/{CHANNEL_ID}/posts"
-    html = fetch_html(url)
-    data = extract_yt_initial_data(html)
+    urls = [
+        f"https://www.youtube.com/channel/{CHANNEL_ID}/posts",
+        f"https://www.youtube.com/channel/{CHANNEL_ID}/community",
+    ]
+    data = None
+    for url in urls:
+        try:
+            html = fetch_html(url)
+            data = extract_yt_initial_data(html)
+            if data:
+                break
+        except Exception as e:
+            print(f"取得失敗 ({url}): {e}")
+
     if not data:
-        raise SystemExit("ytInitialData が見つかりませんでした。")
+        print("ytInitialData を取得できませんでした（既存の posts.json を維持します）。")
+        total = save_output(existing, now_jst)
+        print(f"保存完了: 合計 {total} 件")
+        return
 
     raw_posts = []
     find_posts(data, raw_posts)
@@ -128,17 +162,8 @@ def main():
             if not existing[item["id"]].get("thumb") and item["thumb"]:
                 existing[item["id"]]["thumb"] = item["thumb"]
 
-    items_sorted = sorted(existing.values(), key=lambda x: x.get("date", ""), reverse=True)
-    out = {
-        "updatedAt": now_jst.isoformat(),
-        "count": len(items_sorted),
-        "items": items_sorted,
-    }
-
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=2)
-
-    print(f"完了: 合計 {len(items_sorted)} 件（新規 {added} 件）")
+    total = save_output(existing, now_jst)
+    print(f"完了: 合計 {total} 件（新規 {added} 件）")
 
 
 if __name__ == "__main__":
