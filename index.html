@@ -7,16 +7,16 @@
   <style>
     :root {
       --coral: #FF8C73;
-      --coral-deep: #E86A50;
-      --coral-soft: #FFF0EC;
-      --coral-mid: #FFD6CC;
+      --coral-deep: #E46348;
+      --coral-soft: #FFF1ED;
+      --coral-mid: #FFD4C9;
       --lavender: #9992E8;
       --lavender-soft: #F3F1FF;
-      --bg: #F2B5A5;
+      --bg: #EEAEA0;
       --card: #FFFDFC;
-      --text: #3A2A26;
-      --muted: #7C655F;
-      --border: #F2C9BE;
+      --text: #352724;
+      --muted: #78625C;
+      --border: #EEBFB3;
       --gold: #F5B400;
       --gold-soft: #FFF7D6;
     }
@@ -27,29 +27,29 @@
       padding: 12px;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: linear-gradient(180deg, #F5A793 0%, #F0B7A8 240px, #E3A291 100%);
+      background: linear-gradient(180deg, #F3A290 0%, #EAB2A4 240px, #DF9D8D 100%);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .app {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card {
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 6px 18px rgba(145, 58, 38, 0.16);
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(138, 52, 34, 0.16);
     }
 
     .header-card {
-      background: linear-gradient(135deg, #FF9E88 0%, var(--coral) 58%, #FF785C 100%);
+      background: linear-gradient(135deg, #FF9F89 0%, var(--coral) 58%, #FF7558 100%);
       color: #fff;
       border-color: var(--coral-deep);
     }
@@ -62,53 +62,31 @@
     .header-main {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
     .avatar-wrap {
-      width: 58px;
-      height: 58px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       overflow: hidden;
-      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      border: 2.5px solid rgba(255, 255, 255, 0.92);
       background: rgba(255, 255, 255, 0.2);
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
-    .avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .header-title {
-      margin: 0;
-      font-size: 1.18rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-    .header-status {
-      font-size: 0.82rem;
-      opacity: 0.95;
-      margin-top: 2px;
-    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .header-title { margin: 0; font-size: 1.12rem; font-weight: 800; }
+    .header-status { font-size: 0.78rem; opacity: 0.95; }
     .btn-toggle-actions {
       flex-shrink: 0;
       padding: 6px 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
       border-radius: 999px;
     }
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 
     button, select, input[type="text"], input[type="number"], input[type="date"], textarea {
       font: inherit;
@@ -117,161 +95,113 @@
       background: #fff;
       color: var(--text);
     }
-    button {
-      padding: 8px 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
+    button { padding: 7px 12px; font-weight: 700; cursor: pointer; }
     button:active { transform: scale(0.98); }
-    .btn-coral {
-      background: var(--coral);
-      color: #fff;
-      border-color: var(--coral-deep);
-    }
-    .btn-light {
-      background: #FFF6F4;
-      color: var(--coral-deep);
-      border-color: #FFB9A8;
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.94);
-      color: var(--coral-deep);
-      border-color: rgba(255, 255, 255, 0.94);
-    }
-    .btn-lavender {
-      background: var(--lavender);
-      color: #fff;
-      border-color: #7D75D8;
-    }
-    .btn-danger {
-      background: #FFF0F0;
-      color: #C62828;
-      border-color: #F3B7B7;
-    }
+    .btn-coral { background: var(--coral); color: #fff; border-color: var(--coral-deep); }
+    .btn-light { background: #FFF5F2; color: var(--coral-deep); border-color: #FFB4A2; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.95); color: var(--coral-deep); border-color: #fff; }
+    .btn-lavender { background: var(--lavender); color: #fff; border-color: #7D75D8; }
+    .btn-danger { background: #FFF0F0; color: #C62828; border-color: #F3B7B7; }
 
-    .countdown-grid {
+    /* カウントダウン＋去年の今日（参考レイアウト準拠） */
+    .top-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, 1fr) 1.35fr;
       gap: 8px;
+      align-items: stretch;
+    }
+    @media (max-width: 640px) {
+      .top-grid { grid-template-columns: repeat(3, 1fr); }
+      .last-year-box { grid-column: 1 / -1; }
     }
     .cd-box {
-      background: linear-gradient(180deg, var(--coral-soft) 0%, #fff 100%);
-      border: 1.5px solid #FFB5A4;
+      background: linear-gradient(180deg, #FFF3EF 0%, #fff 100%);
+      border: 1.5px solid #FFAF9C;
       border-radius: 14px;
-      padding: 10px 8px;
+      padding: 8px 6px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
-    .cd-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
-    .cd-val { font-size: 1.25rem; font-weight: 800; color: var(--coral-deep); margin: 2px 0; }
-    .cd-date { font-size: 0.72rem; color: var(--muted); }
-
-    .banner {
+    .cd-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .cd-val { font-size: 1.18rem; font-weight: 800; color: var(--coral-deep); }
+    .cd-date { font-size: 0.7rem; color: var(--muted); }
+    .last-year-box {
+      background: linear-gradient(135deg, #FFF4F1 0%, #F5F3FF 100%);
+      border: 1.5px solid #FFB3A2;
+      border-radius: 14px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       gap: 8px;
-      background: linear-gradient(90deg, var(--coral-soft), var(--lavender-soft));
-      border: 1.5px solid #FFBBA9;
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      box-shadow: 0 4px 12px rgba(145, 58, 38, 0.12);
+      min-width: 0;
     }
-    .pill-badge {
-      background: var(--coral);
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
+    .last-year-thumb {
+      width: 58px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #FFB3A2;
+      background: #FFE5DE;
+      flex-shrink: 0;
+    }
+    .last-year-text { min-width: 0; font-size: 0.76rem; }
+    .last-year-tag { font-weight: 800; color: var(--coral-deep); font-size: 0.72rem; }
+    .last-year-title {
+      font-weight: 700;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
       padding: 6px 11px;
       border-radius: 999px;
-      border: 1.5px solid #FFB9A8;
+      border: 1.8px solid #F2B5A5;
       background: #fff;
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
     }
+    .pill.c0 { border-color: #66B89A; color: #266A53; }
+    .pill.c1 { border-color: #F2A359; color: #9A5516; }
+    .pill.c2 { border-color: #9992E8; color: #544CB5; }
+    .pill.c3 { border-color: #E384A6; color: #9A3B5E; }
     .pill.active {
       background: var(--coral);
       color: #fff;
       border-color: var(--coral-deep);
     }
-    .pill.type-pill.active {
-      background: var(--lavender);
-      border-color: #7D75D8;
-    }
+    .pill.type-pill.active { background: var(--lavender); border-color: #7D75D8; }
 
     .filter-card {
-      background: linear-gradient(180deg, #FFF5F2 0%, var(--card) 100%);
-      border-color: #FFA996;
+      background: linear-gradient(180deg, #FFF4F1 0%, var(--card) 100%);
+      border-color: #FFA692;
     }
     .filter-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-weight: 800;
       color: var(--coral-deep);
     }
-    .field-stack {
-      display: flex;
-      flex-direction: column;
+    .select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
-    .search-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .search-wrap input {
-      width: 100%;
-      padding: 9px 36px 9px 12px;
-    }
+    @media (max-width: 560px) { .select-grid { grid-template-columns: 1fr; } }
+    select { padding: 8px 10px; width: 100%; }
+    .search-wrap { position: relative; display: flex; align-items: center; margin-top: 8px; }
+    .search-wrap input { width: 100%; padding: 8px 34px 8px 12px; }
     .search-clear {
-      position: absolute;
-      right: 6px;
-      padding: 2px 8px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 1rem;
+      position: absolute; right: 6px; padding: 2px 8px; border: none; background: transparent; color: var(--muted);
     }
-    select { padding: 9px 10px; width: 100%; }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text);
-      padding: 4px 2px;
-    }
-
-    .summary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--coral-soft);
-      border: 1.5px solid #FFB9A8;
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--coral-deep);
-      box-shadow: 0 4px 12px rgba(145, 58, 38, 0.12);
-    }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; margin-top: 8px; }
 
     .toolbar-row {
       display: flex;
@@ -279,6 +209,7 @@
       gap: 8px;
       align-items: center;
       justify-content: space-between;
+      margin-top: 10px;
     }
     .view-toggle {
       display: inline-flex;
@@ -287,182 +218,157 @@
       overflow: hidden;
       background: #fff;
     }
-    .view-toggle button {
-      border: none;
-      border-radius: 0;
-      background: transparent;
+    .view-toggle button { border: none; border-radius: 0; background: transparent; color: var(--coral-deep); padding: 6px 13px; }
+    .view-toggle button.active { background: var(--coral); color: #fff; }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--coral-soft);
+      border: 1.5px solid #FFB3A2;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
       color: var(--coral-deep);
-      padding: 7px 14px;
-    }
-    .view-toggle button.active {
-      background: var(--coral);
-      color: #fff;
     }
 
-    .item-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    /* 月別アコーディオン（参考レイアウト準拠） */
+    .month-group {
+      border: 2px solid #88C6AF;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #FFFDFC;
+      margin-bottom: 10px;
     }
+    .month-group:nth-child(even) { border-color: #FF9F89; }
+    .month-header {
+      width: 100%;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #57A88C 0%, #7CC2A9 100%);
+      color: #fff;
+      text-align: left;
+    }
+    .month-group:nth-child(even) .month-header {
+      background: linear-gradient(90deg, var(--coral-deep) 0%, var(--coral) 100%);
+    }
+    .month-title-wrap { display: flex; align-items: baseline; gap: 8px; }
+    .month-num { font-size: 1.15rem; font-weight: 800; }
+    .month-year { font-size: 0.82rem; opacity: 0.92; }
+    .month-right { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+    .month-count { background: rgba(255, 255, 255, 0.25); padding: 2px 9px; border-radius: 999px; }
+    .month-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
     .item-card {
       display: flex;
-      gap: 10px;
-      align-items: flex-start;
+      gap: 8px;
+      align-items: center;
       background: #fff;
-      border: 1.5px solid #F3C4B8;
+      border: 1.5px solid #F0C3B7;
       border-left: 5px solid var(--coral);
       border-radius: 14px;
-      padding: 10px;
+      padding: 8px;
     }
     .date-col {
-      width: 56px;
+      width: 52px;
       flex-shrink: 0;
       text-align: center;
       background: var(--coral-soft);
-      border: 1px solid #FFBBA9;
+      border: 1px solid #FFB5A4;
       border-radius: 10px;
-      padding: 5px 3px;
-      line-height: 1.15;
+      padding: 4px 2px;
+      line-height: 1.12;
     }
-    .date-y { font-size: 0.68rem; font-weight: 800; color: var(--coral-deep); }
-    .date-md { font-size: 0.86rem; font-weight: 800; color: var(--text); margin-top: 2px; }
-    .date-w { font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .date-y { font-size: 0.66rem; font-weight: 800; color: var(--coral-deep); }
+    .date-md { font-size: 0.84rem; font-weight: 800; }
+    .date-w { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+
+    .thumb-box {
+      width: 92px;
+      height: 54px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #FFE5DE;
+      border: 1px solid #F2C4B8;
+    }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (max-width: 500px) { .thumb-box { width: 76px; height: 46px; } }
 
     .item-body { flex: 1; min-width: 0; }
-    .item-title {
-      font-weight: 800;
-      font-size: 0.94rem;
-      word-break: break-word;
-    }
+    .item-title { font-weight: 800; font-size: 0.9rem; word-break: break-word; }
     .item-title a { color: var(--text); text-decoration: none; }
-    .item-title a:hover { color: var(--coral-deep); text-decoration: underline; }
-    .item-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 5px;
-      font-size: 0.74rem;
-    }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; font-size: 0.72rem; }
     .tag {
       background: var(--lavender-soft);
-      color: #5C54B8;
-      border: 1px solid #D5D1FA;
-      padding: 2px 7px;
+      color: #554DB8;
+      border: 1px solid #D4D0FA;
+      padding: 1px 7px;
       border-radius: 999px;
       font-weight: 700;
     }
     .sc-badge {
       background: var(--gold-soft);
-      color: #8A6100;
+      color: #875F00;
       border: 1px solid #F3C94B;
-      padding: 2px 8px;
+      padding: 1px 7px;
       border-radius: 999px;
       font-weight: 800;
     }
     .sc-note {
-      margin-top: 6px;
+      margin-top: 5px;
       background: #FFFDF2;
       border-left: 3px solid var(--gold);
-      padding: 5px 8px;
+      padding: 4px 8px;
       border-radius: 6px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #5E4A14;
       white-space: pre-wrap;
     }
-    .item-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .item-actions button {
-      padding: 5px 8px;
-      font-size: 0.75rem;
-    }
+    .item-actions button { padding: 5px 8px; font-size: 0.74rem; }
 
     .cal-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 10px;
-      background: var(--coral-soft);
-      border: 1.5px solid #FFBBA9;
-      padding: 8px;
-      border-radius: 12px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      margin-bottom: 10px; background: var(--coral-soft); border: 1.5px solid #FFB5A4;
+      padding: 8px; border-radius: 12px;
     }
-    .cal-controls input[type="number"] { width: 84px; padding: 6px 8px; }
+    .cal-controls input[type="number"] { width: 82px; padding: 6px 8px; }
     .cal-controls select { width: auto; padding: 6px 8px; }
     .cal-controls input[type="date"] { padding: 6px 8px; }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-    .cal-dow {
-      text-align: center;
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: var(--coral-deep);
-      padding: 4px 0;
-    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 0.74rem; font-weight: 800; color: var(--coral-deep); }
     .cal-cell {
-      min-height: 62px;
-      border: 1px solid #F2C9BE;
-      border-radius: 10px;
-      padding: 4px;
-      background: #fff;
-      font-size: 0.74rem;
-      cursor: pointer;
+      min-height: 60px; border: 1px solid #F2C9BE; border-radius: 10px; padding: 4px;
+      background: #fff; font-size: 0.72rem; cursor: pointer;
     }
     .cal-cell.empty { background: #FFF8F6; cursor: default; }
-    .cal-cell.has-items { background: #FFF6F3; border-color: #FFA996; }
+    .cal-cell.has-items { background: #FFF5F2; border-color: #FFA692; }
     .cal-cell.highlight { outline: 2.5px solid var(--coral-deep); background: var(--coral-soft); }
     .cal-day-num { font-weight: 800; color: var(--coral-deep); }
-    .cal-dots { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; font-size: 0.68rem; }
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(45, 25, 20, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 1000;
+      position: fixed; inset: 0; background: rgba(45, 25, 20, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 1000;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border: 2px solid var(--coral);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border: 2px solid var(--coral); border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 9px;
     }
     .modal h3 { margin: 0; color: var(--coral-deep); }
-    .modal label { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; font-weight: 700; }
+    .modal label { display: flex; flex-direction: column; gap: 3px; font-size: 0.83rem; font-weight: 700; }
     .modal input, .modal textarea, .modal select { padding: 8px 10px; width: 100%; }
-    .sc-box {
-      background: var(--gold-soft);
-      border: 1.5px solid #F3C94B;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .modal-footer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 6px;
-    }
+    .sc-box { background: var(--gold-soft); border: 1.5px solid #F3C94B; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .modal-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -471,9 +377,7 @@
     <section class="card header-card">
       <div class="header-top">
         <div class="header-main">
-          <div class="avatar-wrap">
-            <img id="channelAvatar" alt="猫屋敷美紅 アイコン">
-          </div>
+          <div class="avatar-wrap"><img id="channelAvatar" alt="猫屋敷美紅 アイコン"></div>
           <div>
             <h1 class="header-title">猫屋敷美紅 活動ログ</h1>
             <div id="statusText" class="header-status">保存データを読み込み中...</div>
@@ -492,33 +396,35 @@
     </section>
 
     <section class="card">
-      <div class="countdown-grid">
+      <div class="top-grid">
         <div class="cd-box">
           <div class="cd-label">デビューから</div>
           <div id="debutDays" class="cd-val">-</div>
-          <div class="cd-date">2025-08-14</div>
+          <div class="cd-date">2025/8/14</div>
         </div>
         <div class="cd-box">
           <div class="cd-label">2周年まで</div>
           <div id="annivDays" class="cd-val">-</div>
-          <div class="cd-date">2027-08-14</div>
+          <div class="cd-date">2027/8/14</div>
         </div>
         <div class="cd-box">
           <div class="cd-label">誕生日まで</div>
           <div id="bdayDays" class="cd-val">-</div>
-          <div class="cd-date">2027-03-27</div>
+          <div class="cd-date">2027/3/27</div>
+        </div>
+        <div class="last-year-box">
+          <img id="lastYearThumb" class="last-year-thumb" alt="去年の今日サムネイル">
+          <div class="last-year-text">
+            <div class="last-year-tag">去年の今日</div>
+            <div id="lastYearBanner" class="last-year-title">該当する記録はありません</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="banner">
-      <span class="pill-badge">去年の今日</span>
-      <span id="lastYearBanner">該当する記録はありません</span>
-    </section>
-
     <section class="card">
       <div id="scopePills" class="pill-row"></div>
-      <div id="typePills" class="pill-row" style="margin-top:8px;"></div>
+      <div id="typePills" class="pill-row" style="margin-top:7px;"></div>
     </section>
 
     <section class="card filter-card">
@@ -527,28 +433,33 @@
         <span id="totalCountBadge">全0件</span>
       </div>
       <div id="tagPills" class="pill-row"></div>
-      <div class="field-stack">
+      <div class="filter-body">
         <div class="search-wrap">
           <input id="titleSearch" type="text" placeholder="タイトル・ゲーム・コラボ相手で検索（スペースでAND）">
           <button id="clearSearchBtn" class="search-clear" type="button" aria-label="検索クリア">×</button>
         </div>
-        <select id="gameFilter"><option value="">すべてのゲームタイトル</option></select>
-        <select id="collabFilter"><option value="">すべてのコラボ相手</option></select>
-        <select id="sortSelect">
-          <option value="date_desc">日付が新しい順</option>
-          <option value="date_asc">日付が古い順</option>
-          <option value="duration_desc">配信・動画時間が長い順</option>
-          <option value="duration_asc">配信・動画時間が短い順</option>
-        </select>
-        <label class="check-row">
-          <input id="scOnlyFilter" type="checkbox">
-          <span>💛 スパチャした記録のみ表示</span>
-        </label>
+        <div class="select-grid">
+          <select id="gameFilter"><option value="">すべてのゲームタイトル</option></select>
+          <select id="collabFilter"><option value="">すべてのコラボ相手</option></select>
+        </div>
+        <div class="select-grid">
+          <select id="sortSelect">
+            <option value="date_desc">日付が新しい順</option>
+            <option value="date_asc">日付が古い順</option>
+            <option value="duration_desc">配信・動画時間が長い順</option>
+            <option value="duration_asc">配信・動画時間が短い順</option>
+          </select>
+          <label class="check-row" style="margin-top:0;">
+            <input id="scOnlyFilter" type="checkbox">
+            <span>💛 スパチャのみ表示</span>
+          </label>
+        </div>
       </div>
-      <div class="toolbar-row" style="margin-top:10px;">
+      <div class="toolbar-row">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="openAllMonthsBtn" class="btn-light" type="button">すべて開く</button>
+          <button id="closeAllMonthsBtn" class="btn-light" type="button">すべて閉じる</button>
           <button id="resetFilterBtn" class="btn-light" type="button">条件リセット</button>
-          <button id="toggleFilterBodyBtn" class="btn-light" type="button">折りたたむ</button>
         </div>
         <div class="view-toggle">
           <button id="viewListBtn" class="active" type="button">縦長</button>
@@ -557,13 +468,13 @@
       </div>
     </section>
 
-    <section id="summaryBar" class="summary-bar">
+    <section class="summary-bar">
       <span id="filteredSummary">表示 0件</span>
       <span id="scSummary">💛 スパチャ 0回 / ¥0</span>
     </section>
 
-    <section id="listView" class="card">
-      <div id="itemList" class="item-list"></div>
+    <section id="listView">
+      <div id="itemList"></div>
     </section>
 
     <section id="calendarView" class="card hidden">
@@ -588,6 +499,7 @@
       <label>タイトル<input id="editTitle" type="text" required></label>
       <label>日付（YYYY-MM-DD）<input id="editDate" type="date" required></label>
       <label>URL<input id="editUrl" type="text" placeholder="https://..."></label>
+      <label>サムネイルURL（任意・YouTube URLなら自動推測）<input id="editThumbnail" type="text" placeholder="https://i.ytimg.com/..."></label>
       <label>区分
         <select id="editScope">
           <option value="自ch">自ch</option>
@@ -631,15 +543,9 @@
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <h3>設定・自動分類ルール</h3>
-      <label>YouTube Data API v3 キー（ブラウザ内のみ保存）
-        <input id="apiKeyInput" type="text" placeholder="AIza...">
-      </label>
-      <label>チャンネルID
-        <input id="channelIdInput" type="text" placeholder="UC...">
-      </label>
-      <label>チャンネルアイコンURL（手動上書き・任意）
-        <input id="channelIconInput" type="text" placeholder="https://...">
-      </label>
+      <label>YouTube Data API v3 キー（ブラウザ内のみ保存）<input id="apiKeyInput" type="text" placeholder="AIza..."></label>
+      <label>チャンネルID<input id="channelIdInput" type="text" placeholder="UC..."></label>
+      <label>チャンネルアイコンURL（手動上書き・任意）<input id="channelIconInput" type="text" placeholder="https://..."></label>
       <label>カスタム自動分類ルール（1行1ルール：キーワード1,キーワード2=タグ名）
         <textarea id="customRulesInput" rows="5" placeholder="歌ってみた,cover=歌ってみた&#10;ホラゲ,ホラー=ゲーム"></textarea>
       </label>
@@ -658,20 +564,17 @@
     const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#FFE2DA"/><circle cx="50" cy="38" r="16" fill="#FF8C73"/><path d="M20 86c4-18 18-26 30-26s26 8 30 26" fill="#FF8C73"/></svg>'
     );
+    const DEFAULT_THUMB_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#FFE6DF"/><polygon points="66,28 106,45 66,62" fill="#FF8C73"/></svg>'
+    );
 
     const SCOPES = ['すべて', '自ch', '他ch出演', 'メンバー限定'];
     const TYPES = ['すべて', '動画', 'ショート', 'ライブ', '投稿'];
-    const BASE_TAGS = ['すべて', 'ソロ雑談', 'コラボ雑談', 'ゲーム', '歌', '歌ってみた', '企画', 'ASMR', 'ラジオ', 'その他'];
+    const BASE_TAGS = ['すべて', 'ソロ雑談', 'コラボ雑談', 'ダジャレ', '開封', 'ゲーム', '歌', '歌ってみた', '演奏', 'ラジオ', '企画', 'ASMR', 'その他'];
 
     const state = {
       items: [],
-      settings: {
-        apiKey: '',
-        channelId: '',
-        channelIcon: '',
-        customRulesText: DEFAULT_RULES,
-        hideHeaderActions: false
-      },
+      settings: { apiKey: '', channelId: '', channelIcon: '', customRulesText: DEFAULT_RULES, hideHeaderActions: false },
       scope: 'すべて',
       contentType: 'すべて',
       tag: 'すべて',
@@ -683,14 +586,24 @@
       view: 'list',
       calYear: 2027,
       calMonth: 0,
-      highlightDate: ''
+      highlightDate: '',
+      collapsedMonths: {}
     };
 
     const $ = (id) => document.getElementById(id);
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+    const normalizeText = (v) => String(v || '').normalize('NFKC').toLowerCase().trim();
+    const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-    function normalizeText(v) {
-      return String(v || '').normalize('NFKC').toLowerCase().trim();
+    function extractYouTubeId(url) {
+      const m = /(?:v=|\/shorts\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(String(url || ''));
+      return m ? m[1] : '';
+    }
+
+    function getThumbnail(item) {
+      if (item && item.thumbnail) return item.thumbnail;
+      const vid = (item && item.id && /^[A-Za-z0-9_-]{11}$/.test(item.id)) ? item.id : extractYouTubeId(item && item.url);
+      return vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : DEFAULT_THUMB_SVG;
     }
 
     function parseRules(text) {
@@ -700,9 +613,7 @@
         if (idx <= 0) return;
         const tag = line.slice(idx + 1).trim();
         const keys = line.slice(0, idx).split(',').map((k) => normalizeText(k)).filter(Boolean);
-        if (tag && keys.length) {
-          keys.forEach((key) => rules.push({ key, tag }));
-        }
+        if (tag && keys.length) keys.forEach((key) => rules.push({ key, tag }));
       });
       rules.sort((a, b) => b.key.length - a.key.length);
       return rules;
@@ -711,9 +622,7 @@
     function classifyByRules(item, rules) {
       if (item.locked) return item.tag || 'その他';
       const hay = normalizeText([item.title, item.game, item.collab, item.tag].join(' '));
-      for (const r of rules) {
-        if (hay.includes(r.key)) return r.tag;
-      }
+      for (const r of rules) if (hay.includes(r.key)) return r.tag;
       return item.tag || 'その他';
     }
 
@@ -721,30 +630,19 @@
       try {
         const rawSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
         state.settings = { ...state.settings, ...rawSettings };
-        if (typeof state.settings.customRulesText !== 'string' || !state.settings.customRulesText.trim()) {
-          state.settings.customRulesText = DEFAULT_RULES;
-        }
+        if (!String(state.settings.customRulesText || '').trim()) state.settings.customRulesText = DEFAULT_RULES;
       } catch (_) {}
-
       try {
         const rawItems = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
         state.items = Array.isArray(rawItems) ? rawItems : [];
-      } catch (_) {
-        state.items = [];
-      }
-
+      } catch (_) { state.items = []; }
       const now = new Date();
       state.calYear = now.getFullYear();
       state.calMonth = now.getMonth();
     }
 
-    function saveItems() {
-      localStorage.setItem(ITEMS_KEY, JSON.stringify(state.items));
-    }
-
-    function saveSettings() {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
-    }
+    function saveItems() { localStorage.setItem(ITEMS_KEY, JSON.stringify(state.items)); }
+    function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); }
 
     function formatDateParts(dateStr) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
@@ -757,23 +655,28 @@
     function updateCountdown() {
       const today = new Date();
       const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      const diffDays = (targetStr) => {
-        const [y, m, d] = targetStr.split('-').map(Number);
-        const t1 = new Date(y, m - 1, d);
-        return Math.round((t1 - t0) / 86400000);
+      const diffDays = (s) => {
+        const [y, m, d] = s.split('-').map(Number);
+        return Math.round((new Date(y, m - 1, d) - t0) / 86400000);
       };
-      const debutDiff = diffDays('2025-08-14');
-      $('debutDays').textContent = debutDiff >= 0 ? `${debutDiff + 1}日目` : `${Math.abs(debutDiff)}日前`;
-      const annivDiff = diffDays('2027-08-14');
-      $('annivDays').textContent = annivDiff >= 0 ? `${annivDiff}日` : `${Math.abs(annivDiff)}日経過`;
-      const bdayDiff = diffDays('2027-03-27');
-      $('bdayDays').textContent = bdayDiff >= 0 ? `${bdayDiff}日` : `${Math.abs(bdayDiff)}日経過`;
+      const debut = diffDays('2025-08-14');
+      $('debutDays').textContent = debut >= 0 ? `${debut + 1}日目` : `${Math.abs(debut)}日前`;
+      const anniv = diffDays('2027-08-14');
+      $('annivDays').textContent = anniv >= 0 ? `${anniv}日` : `${Math.abs(anniv)}日経過`;
+      const bday = diffDays('2027-03-27');
+      $('bdayDays').textContent = bday >= 0 ? `${bday}日` : `${Math.abs(bday)}日経過`;
 
       const lastYear = `${today.getFullYear() - 1}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       const hits = state.items.filter((it) => it.date === lastYear);
-      $('lastYearBanner').textContent = hits.length
-        ? `${lastYear}: ${hits.map((h) => h.title).join(' / ')}`
-        : '該当する記録はありません';
+      const thumb = $('lastYearThumb');
+      if (hits.length) {
+        $('lastYearBanner').textContent = hits.map((h) => h.title).join(' / ');
+        thumb.src = getThumbnail(hits[0]);
+      } else {
+        $('lastYearBanner').textContent = '該当する記録はありません';
+        thumb.src = DEFAULT_THUMB_SVG;
+      }
+      thumb.onerror = () => { thumb.src = DEFAULT_THUMB_SVG; };
     }
 
     function getAllTags() {
@@ -788,10 +691,11 @@
         const el = $(elId);
         if (!el) return;
         el.innerHTML = '';
-        list.forEach((name) => {
+        list.forEach((name, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'pill' + (isType ? ' type-pill' : '') + (activeVal === name ? ' active' : '');
+          const colorCls = elId === 'tagPills' ? ` c${idx % 4}` : '';
+          btn.className = 'pill' + colorCls + (isType ? ' type-pill' : '') + (activeVal === name ? ' active' : '');
           const count = isType
             ? (name === 'すべて' ? state.items.length : state.items.filter((i) => i.contentType === name).length)
             : (name === 'すべて' ? state.items.length : state.items.filter((i) => i.scope === name).length);
@@ -800,39 +704,27 @@
           el.appendChild(btn);
         });
       };
-
       renderGroup('scopePills', SCOPES, state.scope, false, (v) => { state.scope = v; });
       renderGroup('typePills', TYPES, state.contentType, true, (v) => { state.contentType = v; });
-
       const tagEl = $('tagPills');
-      if (tagEl) {
-        tagEl.innerHTML = '';
-        getAllTags().forEach((tag) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'pill' + (state.tag === tag ? ' active' : '');
-          btn.textContent = tag;
-          btn.addEventListener('click', () => { state.tag = tag; renderAll(); });
-          tagEl.appendChild(btn);
-        });
-      }
+      tagEl.innerHTML = '';
+      getAllTags().forEach((tag, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pill c${idx % 4}` + (state.tag === tag ? ' active' : '');
+        btn.textContent = tag;
+        btn.addEventListener('click', () => { state.tag = tag; renderAll(); });
+        tagEl.appendChild(btn);
+      });
     }
 
     function renderSelectOptions() {
       const games = Array.from(new Set(state.items.map((i) => i.game).filter(Boolean))).sort();
       const collabs = Array.from(new Set(state.items.map((i) => i.collab).filter(Boolean))).sort();
-
-      const gSel = $('gameFilter');
-      gSel.innerHTML = '<option value="">すべてのゲームタイトル</option>' + games.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-      gSel.value = state.game;
-
-      const cSel = $('collabFilter');
-      cSel.innerHTML = '<option value="">すべてのコラボ相手</option>' + collabs.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      cSel.value = state.collab;
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      $('gameFilter').innerHTML = '<option value="">すべてのゲームタイトル</option>' + games.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      $('gameFilter').value = state.game;
+      $('collabFilter').innerHTML = '<option value="">すべてのコラボ相手</option>' + collabs.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      $('collabFilter').value = state.collab;
     }
 
     function getFilteredItems() {
@@ -850,7 +742,6 @@
         }
         return true;
       });
-
       list.sort((a, b) => {
         if (state.sort === 'date_asc') return String(a.date || '').localeCompare(String(b.date || ''));
         if (state.sort === 'duration_desc') return (Number(b.durationSec) || 0) - (Number(a.durationSec) || 0);
@@ -860,44 +751,84 @@
       return list;
     }
 
+    function renderItemCard(it) {
+      const dp = formatDateParts(it.date);
+      const sc = it.sc && it.sc.enabled ? it.sc : null;
+      const scAmount = sc && sc.amount ? ` ¥${Number(sc.amount).toLocaleString('ja-JP')}` : '';
+      const thumb = getThumbnail(it);
+      return `
+        <article class="item-card">
+          <div class="date-col">
+            <div class="date-y">${dp.y}</div>
+            <div class="date-md">${dp.md}</div>
+            <div class="date-w">${dp.w}</div>
+          </div>
+          <div class="thumb-box">
+            <img src="${escapeHtml(thumb)}" alt="" loading="lazy" onerror="this.src='${DEFAULT_THUMB_SVG}'">
+          </div>
+          <div class="item-body">
+            <div class="item-title">
+              ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>` : escapeHtml(it.title)}
+            </div>
+            <div class="item-meta">
+              <span class="tag">${escapeHtml(it.scope || '自ch')}</span>
+              <span class="tag">${escapeHtml(it.contentType || '動画')}</span>
+              ${it.tag ? `<span class="tag">${escapeHtml(it.tag)}</span>` : ''}
+              ${it.game ? `<span class="tag">🎮 ${escapeHtml(it.game)}</span>` : ''}
+              ${it.collab ? `<span class="tag">🤝 ${escapeHtml(it.collab)}</span>` : ''}
+              ${sc ? `<span class="sc-badge">💛 スパチャ${scAmount}</span>` : ''}
+            </div>
+            ${sc && sc.note ? `<div class="sc-note">💛 ${escapeHtml(sc.note)}</div>` : ''}
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn-light" onclick="openEditModal('${escapeHtml(it.id)}')">編集</button>
+          </div>
+        </article>
+      `;
+    }
+
     function renderList(items) {
       const container = $('itemList');
       if (!items.length) {
-        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">該当する記録はありません。</div>';
+        container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">該当する記録はありません。</div>';
         return;
       }
-      container.innerHTML = items.map((it) => {
-        const dp = formatDateParts(it.date);
-        const sc = it.sc && it.sc.enabled ? it.sc : null;
-        const scAmount = sc && sc.amount ? ` ¥${Number(sc.amount).toLocaleString('ja-JP')}` : '';
+      const isFlatSort = state.sort === 'duration_desc' || state.sort === 'duration_asc';
+      if (isFlatSort) {
+        container.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:8px;">${items.map(renderItemCard).join('')}</div>`;
+        return;
+      }
+      const groups = new Map();
+      items.forEach((it) => {
+        const ym = /^\d{4}-\d{2}/.test(it.date || '') ? it.date.slice(0, 7) : '不明';
+        if (!groups.has(ym)) groups.set(ym, []);
+        groups.get(ym).push(it);
+      });
+      container.innerHTML = Array.from(groups.entries()).map(([ym, list]) => {
+        const [y, m] = ym.split('-');
+        const closed = Boolean(state.collapsedMonths[ym]);
         return `
-          <article class="item-card">
-            <div class="date-col">
-              <div class="date-y">${dp.y}</div>
-              <div class="date-md">${dp.md}</div>
-              <div class="date-w">${dp.w}</div>
-            </div>
-            <div class="item-body">
-              <div class="item-title">
-                ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a>` : escapeHtml(it.title)}
+          <div class="month-group">
+            <button type="button" class="month-header" onclick="toggleMonth('${escapeHtml(ym)}')">
+              <div class="month-title-wrap">
+                <span class="month-num">${m ? `${Number(m)}月` : ym}</span>
+                <span class="month-year">${y || ''}</span>
               </div>
-              <div class="item-meta">
-                <span class="tag">${escapeHtml(it.scope || '自ch')}</span>
-                <span class="tag">${escapeHtml(it.contentType || '動画')}</span>
-                ${it.tag ? `<span class="tag">${escapeHtml(it.tag)}</span>` : ''}
-                ${it.game ? `<span class="tag">🎮 ${escapeHtml(it.game)}</span>` : ''}
-                ${it.collab ? `<span class="tag">🤝 ${escapeHtml(it.collab)}</span>` : ''}
-                ${sc ? `<span class="sc-badge">💛 スパチャ${scAmount}</span>` : ''}
+              <div class="month-right">
+                <span class="month-count">${list.length}件</span>
+                <span>${closed ? '∨' : '∧'}</span>
               </div>
-              ${sc && sc.note ? `<div class="sc-note">💛 ${escapeHtml(sc.note)}</div>` : ''}
-            </div>
-            <div class="item-actions">
-              <button type="button" class="btn-light" onclick="openEditModal('${escapeHtml(it.id)}')">編集</button>
-            </div>
-          </article>
+            </button>
+            <div class="month-body ${closed ? 'hidden' : ''}">${list.map(renderItemCard).join('')}</div>
+          </div>
         `;
       }).join('');
     }
+
+    window.toggleMonth = function(ym) {
+      state.collapsedMonths[ym] = !state.collapsedMonths[ym];
+      renderAll();
+    };
 
     function renderCalendar(items) {
       $('calYearInput').value = state.calYear;
@@ -905,8 +836,7 @@
       if (!mSel.options.length) {
         for (let m = 0; m < 12; m++) {
           const opt = document.createElement('option');
-          opt.value = String(m);
-          opt.textContent = `${m + 1}月`;
+          opt.value = String(m); opt.textContent = `${m + 1}月`;
           mSel.appendChild(opt);
         }
       }
@@ -914,11 +844,7 @@
       if (state.highlightDate) $('calDateJumpInput').value = state.highlightDate;
 
       const byDate = {};
-      items.forEach((it) => {
-        if (!it.date) return;
-        (byDate[it.date] = byDate[it.date] || []).push(it);
-      });
-
+      items.forEach((it) => { if (it.date) (byDate[it.date] = byDate[it.date] || []).push(it); });
       const dows = ['日', '月', '火', '水', '木', '金', '土'];
       const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
       const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
@@ -932,15 +858,7 @@
         const cls = ['cal-cell'];
         if (list.length) cls.push('has-items');
         if (state.highlightDate === ds) cls.push('highlight');
-        html += `
-          <div class="${cls.join(' ')}" onclick="openNewModal('${ds}')">
-            <div class="cal-day-num">${day}</div>
-            <div class="cal-dots">
-              ${list.length ? `<span>${list.length}件</span>` : ''}
-              ${hasSc ? `<span>💛</span>` : ''}
-            </div>
-          </div>
-        `;
+        html += `<div class="${cls.join(' ')}" onclick="openNewModal('${ds}')"><div class="cal-day-num">${day}</div><div class="cal-dots">${list.length ? `<span>${list.length}件</span>` : ''}${hasSc ? '<span>💛</span>' : ''}</div></div>`;
       }
       $('calGrid').innerHTML = html;
     }
@@ -957,15 +875,11 @@
       const img = $('channelAvatar');
       img.src = state.settings.channelIcon || DEFAULT_AVATAR_SVG;
       img.onerror = () => { img.src = DEFAULT_AVATAR_SVG; };
-
       const hidden = Boolean(state.settings.hideHeaderActions);
       $('headerActions').classList.toggle('hidden', hidden);
       $('toggleActionsBtn').textContent = hidden ? '操作表示' : '操作非表示';
-
       const oldest = state.items.map((i) => i.date).filter(Boolean).sort()[0];
-      $('statusText').textContent = state.items.length
-        ? `保存済み ${state.items.length}件（最古: ${oldest || '-'}）`
-        : '未同期（同期または+追加で開始）';
+      $('statusText').textContent = state.items.length ? `保存済み ${state.items.length}件（最古: ${oldest || '-'}）` : '未同期（同期または+追加で開始）';
     }
 
     function renderAll() {
@@ -983,39 +897,28 @@
 
     function openNewModal(defaultDate) {
       $('itemModalTitle').textContent = '記録を追加';
-      $('editId').value = '';
-      $('editTitle').value = '';
+      $('editId').value = ''; $('editTitle').value = '';
       $('editDate').value = defaultDate || new Date().toISOString().slice(0, 10);
-      $('editUrl').value = '';
-      $('editScope').value = '自ch';
-      $('editContentType').value = 'ライブ';
-      $('editTag').value = '';
-      $('editGame').value = '';
-      $('editCollab').value = '';
+      $('editUrl').value = ''; $('editThumbnail').value = '';
+      $('editScope').value = '自ch'; $('editContentType').value = 'ライブ';
+      $('editTag').value = ''; $('editGame').value = ''; $('editCollab').value = '';
       $('editDuration').value = '0';
-      $('editScEnabled').checked = false;
-      $('editScAmount').value = '';
-      $('editScNote').value = '';
+      $('editScEnabled').checked = false; $('editScAmount').value = ''; $('editScNote').value = '';
       $('editLocked').checked = true;
       $('deleteItemBtn').classList.add('hidden');
       $('itemModal').classList.add('open');
     }
-
     window.openNewModal = openNewModal;
 
     window.openEditModal = function(id) {
       const it = state.items.find((x) => x.id === id);
       if (!it) return;
       $('itemModalTitle').textContent = '記録を編集';
-      $('editId').value = it.id;
-      $('editTitle').value = it.title || '';
-      $('editDate').value = it.date || '';
-      $('editUrl').value = it.url || '';
-      $('editScope').value = it.scope || '自ch';
-      $('editContentType').value = it.contentType || '動画';
-      $('editTag').value = it.tag || '';
-      $('editGame').value = it.game || '';
-      $('editCollab').value = it.collab || '';
+      $('editId').value = it.id; $('editTitle').value = it.title || '';
+      $('editDate').value = it.date || ''; $('editUrl').value = it.url || '';
+      $('editThumbnail').value = it.thumbnail || '';
+      $('editScope').value = it.scope || '自ch'; $('editContentType').value = it.contentType || '動画';
+      $('editTag').value = it.tag || ''; $('editGame').value = it.game || ''; $('editCollab').value = it.collab || '';
       $('editDuration').value = String(it.durationSec || 0);
       $('editScEnabled').checked = Boolean(it.sc && it.sc.enabled);
       $('editScAmount').value = it.sc && it.sc.amount ? String(it.sc.amount) : '';
@@ -1029,17 +932,13 @@
       const title = $('editTitle').value.trim();
       const date = $('editDate').value.trim();
       if (!title || !date) return;
-
       const existingId = $('editId').value;
       const scEnabled = $('editScEnabled').checked;
-      const scAmount = Number($('editScAmount').value) || 0;
-      const scNote = $('editScNote').value.trim();
-
       const record = {
         id: existingId || `manual_${Date.now()}`,
-        title,
-        date,
+        title, date,
         url: $('editUrl').value.trim(),
+        thumbnail: $('editThumbnail').value.trim(),
         scope: $('editScope').value,
         contentType: $('editContentType').value,
         tag: $('editTag').value.trim() || 'その他',
@@ -1047,56 +946,52 @@
         collab: $('editCollab').value.trim(),
         durationSec: Number($('editDuration').value) || 0,
         locked: $('editLocked').checked,
-        sc: scEnabled ? { enabled: true, amount: scAmount, note: scNote } : { enabled: false, amount: 0, note: '' }
+        sc: scEnabled ? { enabled: true, amount: Number($('editScAmount').value) || 0, note: $('editScNote').value.trim() } : { enabled: false, amount: 0, note: '' }
       };
-
       const idx = state.items.findIndex((x) => x.id === record.id);
       if (idx >= 0) state.items[idx] = { ...state.items[idx], ...record };
       else state.items.unshift(record);
-
       saveItems();
       $('itemModal').classList.remove('open');
       renderAll();
     }
 
+    function parseIsoDuration(iso) {
+      const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(iso || ''));
+      return m ? (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0) : 0;
+    }
+
     async function syncYouTube() {
       const apiKey = state.settings.apiKey.trim();
       const channelId = state.settings.channelId.trim();
-      if (!apiKey || !channelId) {
-        alert('設定から YouTube Data API v3 キーとチャンネルIDを入力してください。');
-        return;
-      }
+      if (!apiKey || !channelId) { alert('設定から APIキーとチャンネルIDを入力してください。'); return; }
       $('statusText').textContent = 'YouTube同期中...';
       try {
         const chRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&id=${encodeURIComponent(channelId)}&key=${encodeURIComponent(apiKey)}`);
         const chData = await chRes.json();
         const ch = chData.items && chData.items[0];
         if (!ch) throw new Error('チャンネルが見つかりません');
-
         const thumbs = ch.snippet.thumbnails || {};
         const iconUrl = (thumbs.high && thumbs.high.url) || (thumbs.medium && thumbs.medium.url) || (thumbs.default && thumbs.default.url) || '';
-        if (iconUrl && !state.settings.channelIcon) {
-          state.settings.channelIcon = iconUrl;
-          saveSettings();
-        }
+        if (iconUrl && !state.settings.channelIcon) { state.settings.channelIcon = iconUrl; saveSettings(); }
 
         const uploadsId = ch.contentDetails.relatedPlaylists.uploads;
         let pageToken = '';
         const videoIds = [];
         const baseMap = new Map();
-
         do {
-          const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(uploadsId)}&maxResults=50${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}&key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url);
+          const res = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(uploadsId)}&maxResults=50${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}&key=${encodeURIComponent(apiKey)}`);
           const data = await res.json();
           (data.items || []).forEach((it) => {
             const vid = it.snippet.resourceId && it.snippet.resourceId.videoId;
             if (!vid) return;
             videoIds.push(vid);
+            const t = it.snippet.thumbnails || {};
             baseMap.set(vid, {
               title: it.snippet.title,
               date: (it.snippet.publishedAt || '').slice(0, 10),
-              url: `https://www.youtube.com/watch?v=${vid}`
+              url: `https://www.youtube.com/watch?v=${vid}`,
+              thumbnail: (t.medium && t.medium.url) || (t.high && t.high.url) || (t.default && t.default.url) || ''
             });
           });
           pageToken = data.nextPageToken || '';
@@ -1105,14 +1000,12 @@
         const detailMap = new Map();
         for (let i = 0; i < videoIds.length; i += 50) {
           const chunk = videoIds.slice(i, i + 50).join(',');
-          const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,liveStreamingDetails&id=${chunk}&key=${encodeURIComponent(apiKey)}`);
-          const vData = await vRes.json();
+          const vData = await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,liveStreamingDetails&id=${chunk}&key=${encodeURIComponent(apiKey)}`)).json();
           (vData.items || []).forEach((v) => detailMap.set(v.id, v));
         }
 
         const existingMap = new Map(state.items.map((it) => [it.id, it]));
         const rules = parseRules(state.settings.customRulesText);
-
         videoIds.forEach((vid) => {
           const base = baseMap.get(vid);
           const detail = detailMap.get(vid);
@@ -1120,12 +1013,12 @@
           const isLive = Boolean(detail && detail.liveStreamingDetails);
           const contentType = isLive ? 'ライブ' : (dur > 0 && dur <= 60 ? 'ショート' : '動画');
           const prev = existingMap.get(vid);
-
-          const merged = {
+          existingMap.set(vid, {
             id: vid,
             title: prev && prev.locked ? prev.title : base.title,
             date: prev && prev.locked ? prev.date : base.date,
             url: base.url,
+            thumbnail: (prev && prev.thumbnail) || base.thumbnail,
             scope: prev && prev.locked ? prev.scope : '自ch',
             contentType: prev && prev.locked ? prev.contentType : contentType,
             tag: prev && prev.locked ? prev.tag : classifyByRules({ title: base.title, tag: prev ? prev.tag : '' }, rules),
@@ -1134,22 +1027,12 @@
             durationSec: dur,
             locked: prev ? Boolean(prev.locked) : false,
             sc: prev && prev.sc ? prev.sc : { enabled: false, amount: 0, note: '' }
-          };
-          existingMap.set(vid, merged);
+          });
         });
-
         state.items = Array.from(existingMap.values());
         saveItems();
         renderAll();
-      } catch (err) {
-        $('statusText').textContent = `同期エラー: ${err.message}`;
-      }
-    }
-
-    function parseIsoDuration(iso) {
-      const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(iso || ''));
-      if (!m) return 0;
-      return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+      } catch (err) { $('statusText').textContent = `同期エラー: ${err.message}`; }
     }
 
     function reclassifyExisting() {
@@ -1167,11 +1050,7 @@
     }
 
     function bindEvents() {
-      on('toggleActionsBtn', 'click', () => {
-        state.settings.hideHeaderActions = !state.settings.hideHeaderActions;
-        saveSettings();
-        renderHeader();
-      });
+      on('toggleActionsBtn', 'click', () => { state.settings.hideHeaderActions = !state.settings.hideHeaderActions; saveSettings(); renderHeader(); });
       on('syncBtn', 'click', syncYouTube);
       on('addBtn', 'click', () => openNewModal());
       on('settingsBtn', 'click', () => {
@@ -1187,24 +1066,14 @@
         state.settings.channelId = $('channelIdInput').value.trim();
         state.settings.channelIcon = $('channelIconInput').value.trim();
         state.settings.customRulesText = $('customRulesInput').value;
-        saveSettings();
-        $('settingsModal').classList.remove('open');
-        renderAll();
+        saveSettings(); $('settingsModal').classList.remove('open'); renderAll();
       });
-      on('reclassifyBtn', 'click', () => {
-        state.settings.customRulesText = $('customRulesInput').value;
-        saveSettings();
-        reclassifyExisting();
-      });
-
+      on('reclassifyBtn', 'click', () => { state.settings.customRulesText = $('customRulesInput').value; saveSettings(); reclassifyExisting(); });
       on('cancelItemBtn', 'click', () => $('itemModal').classList.remove('open'));
       on('saveItemBtn', 'click', saveItemFromModal);
       on('deleteItemBtn', 'click', () => {
-        const id = $('editId').value;
-        state.items = state.items.filter((x) => x.id !== id);
-        saveItems();
-        $('itemModal').classList.remove('open');
-        renderAll();
+        state.items = state.items.filter((x) => x.id !== $('editId').value);
+        saveItems(); $('itemModal').classList.remove('open'); renderAll();
       });
 
       on('titleSearch', 'input', (e) => { state.search = e.target.value; renderAll(); });
@@ -1213,54 +1082,27 @@
       on('collabFilter', 'change', (e) => { state.collab = e.target.value; renderAll(); });
       on('sortSelect', 'change', (e) => { state.sort = e.target.value; renderAll(); });
       on('scOnlyFilter', 'change', (e) => { state.scOnly = e.target.checked; renderAll(); });
+      on('openAllMonthsBtn', 'click', () => { state.collapsedMonths = {}; renderAll(); });
+      on('closeAllMonthsBtn', 'click', () => {
+        state.items.forEach((it) => { if (/^\d{4}-\d{2}/.test(it.date || '')) state.collapsedMonths[it.date.slice(0, 7)] = true; });
+        renderAll();
+      });
       on('resetFilterBtn', 'click', () => {
         state.scope = 'すべて'; state.contentType = 'すべて'; state.tag = 'すべて';
         state.search = ''; state.game = ''; state.collab = ''; state.scOnly = false;
-        $('titleSearch').value = ''; $('scOnlyFilter').checked = false;
-        renderAll();
-      });
-      on('toggleFilterBodyBtn', 'click', () => {
-        const hidden = document.querySelector('.filter-card .field-stack').classList.toggle('hidden');
-        $('tagPills').classList.toggle('hidden', hidden);
-        $('toggleFilterBodyBtn').textContent = hidden ? '展開する' : '折りたたむ';
+        $('titleSearch').value = ''; $('scOnlyFilter').checked = false; renderAll();
       });
 
-      on('viewListBtn', 'click', () => {
-        state.view = 'list';
-        $('viewListBtn').classList.add('active');
-        $('viewCalBtn').classList.remove('active');
-        renderAll();
-      });
-      on('viewCalBtn', 'click', () => {
-        state.view = 'calendar';
-        $('viewCalBtn').classList.add('active');
-        $('viewListBtn').classList.remove('active');
-        renderAll();
-      });
-
-      on('calPrevBtn', 'click', () => {
-        state.calMonth--;
-        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-        renderAll();
-      });
-      on('calNextBtn', 'click', () => {
-        state.calMonth++;
-        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-        renderAll();
-      });
-      on('calJumpBtn', 'click', () => {
-        const y = Number($('calYearInput').value);
-        const m = Number($('calMonthSelect').value);
-        if (y >= 2020 && y <= 2035) { state.calYear = y; state.calMonth = m; renderAll(); }
-      });
+      on('viewListBtn', 'click', () => { state.view = 'list'; $('viewListBtn').classList.add('active'); $('viewCalBtn').classList.remove('active'); renderAll(); });
+      on('viewCalBtn', 'click', () => { state.view = 'calendar'; $('viewCalBtn').classList.add('active'); $('viewListBtn').classList.remove('active'); renderAll(); });
+      on('calPrevBtn', 'click', () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderAll(); });
+      on('calNextBtn', 'click', () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderAll(); });
+      on('calJumpBtn', 'click', () => { const y = Number($('calYearInput').value); const m = Number($('calMonthSelect').value); if (y >= 2020 && y <= 2035) { state.calYear = y; state.calMonth = m; renderAll(); } });
       on('calDateJumpBtn', 'click', () => {
         const ds = $('calDateJumpInput').value;
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
         if (!m) return;
-        state.calYear = Number(m[1]);
-        state.calMonth = Number(m[2]) - 1;
-        state.highlightDate = ds;
-        renderAll();
+        state.calYear = Number(m[1]); state.calMonth = Number(m[2]) - 1; state.highlightDate = ds; renderAll();
       });
 
       on('exportBtn', 'click', () => {
@@ -1279,16 +1121,10 @@
           const imported = Array.isArray(parsed) ? parsed : (parsed.items || []);
           if (Array.isArray(imported)) {
             state.items = imported;
-            if (parsed.customRulesText) {
-              state.settings.customRulesText = parsed.customRulesText;
-              saveSettings();
-            }
-            saveItems();
-            renderAll();
+            if (parsed.customRulesText) { state.settings.customRulesText = parsed.customRulesText; saveSettings(); }
+            saveItems(); renderAll();
           }
-        } catch (_) {
-          alert('JSONの読み込みに失敗しました。');
-        }
+        } catch (_) { alert('JSONの読み込みに失敗しました。'); }
       });
     }
 
