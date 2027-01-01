@@ -477,9 +477,9 @@
             <div class="cd-date">2025/8/14</div>
           </div>
           <div class="cd-box">
-            <div class="cd-label">2周年まで</div>
+            <div id="annivLabel" class="cd-label">周年まで</div>
             <div id="annivDays" class="cd-val">-</div>
-            <div class="cd-date">2027/8/14</div>
+            <div id="annivDateText" class="cd-date">-</div>
           </div>
           <div class="cd-box">
             <div class="cd-label">誕生日まで</div>
@@ -693,6 +693,7 @@
   <script>
     const ITEMS_KEY = 'mikulog_items_v1';
     const SETTINGS_KEY = 'mikulog_settings_v1';
+    const DEBUT_DATE = '2025-08-14';
     const DEFAULT_TITLE = '猫屋敷美紅 活動ログ';
     const DEFAULT_RULES = '歌ってみた=歌ってみた';
     const DEFAULT_COLLAB_MEMBERS = '';
@@ -812,6 +813,35 @@
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
       return Math.floor((today - target) / 86400000);
+    }
+
+    function addMonthsClamped(year, monthIndex, day, monthsToAdd) {
+      const totalMonths = year * 12 + monthIndex + monthsToAdd;
+      const targetYear = Math.floor(totalMonths / 12);
+      const targetMonth = totalMonths % 12;
+      const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      return new Date(targetYear, targetMonth, Math.min(day, maxDay));
+    }
+
+    function getNextHalfYearMilestone(debutDateStr, todayDate) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(debutDateStr || ''));
+      if (!m) return { label: '周年まで', diff: 0, dateText: '-' };
+      const by = Number(m[1]);
+      const bm = Number(m[2]) - 1;
+      const bd = Number(m[3]);
+      const t0 = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
+
+      for (let step = 1; step <= 40; step++) {
+        const target = addMonthsClamped(by, bm, bd, step * 6);
+        const diff = Math.round((target - t0) / 86400000);
+        if (diff >= 0) {
+          const years = step * 0.5;
+          const label = `${years}周年まで`;
+          const dateText = `${target.getFullYear()}/${target.getMonth() + 1}/${target.getDate()}`;
+          return { label, diff, dateText };
+        }
+      }
+      return { label: '周年まで', diff: 0, dateText: '-' };
     }
 
     function isoToJstDateStr(isoStr) {
@@ -955,10 +985,14 @@
         const [y, m, d] = s.split('-').map(Number);
         return Math.round((new Date(y, m - 1, d) - t0) / 86400000);
       };
-      const debut = diffDays('2025-08-14');
+      const debut = diffDays(DEBUT_DATE);
       $('debutDays').textContent = debut >= 0 ? `${debut + 1}日目` : `${Math.abs(debut)}日前`;
-      const anniv = diffDays('2027-08-14');
-      $('annivDays').textContent = anniv >= 0 ? `${anniv}日` : `${Math.abs(anniv)}日経過`;
+
+      const milestone = getNextHalfYearMilestone(DEBUT_DATE, today);
+      $('annivLabel').textContent = milestone.label;
+      $('annivDays').textContent = milestone.diff === 0 ? '今日!' : `${milestone.diff}日`;
+      $('annivDateText').textContent = milestone.dateText;
+
       const bday = diffDays('2027-03-27');
       $('bdayDays').textContent = bday >= 0 ? `${bday}日` : `${Math.abs(bday)}日経過`;
 
