@@ -12,7 +12,7 @@
       --coral-mid: #FFD6CC;
       --lavender: #9992E8;
       --lavender-soft: #F3F1FF;
-      --bg: #FFF6F3;
+      --bg: #F2B5A5;
       --card: #FFFDFC;
       --text: #3A2A26;
       --muted: #7C655F;
@@ -25,8 +25,9 @@
     body {
       margin: 0;
       padding: 12px;
+      min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: linear-gradient(180deg, #FFE4DC 0%, var(--bg) 220px, #FFF9F7 100%);
+      background: linear-gradient(180deg, #F5A793 0%, #F0B7A8 240px, #E3A291 100%);
       color: var(--text);
       line-height: 1.5;
     }
@@ -44,7 +45,7 @@
       border: 1.5px solid var(--border);
       border-radius: 18px;
       padding: 14px;
-      box-shadow: 0 4px 14px rgba(255, 140, 115, 0.09);
+      box-shadow: 0 6px 18px rgba(145, 58, 38, 0.16);
     }
 
     .header-card {
@@ -55,7 +56,14 @@
     .header-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-main {
+      display: flex;
+      align-items: center;
       gap: 12px;
+      min-width: 0;
     }
     .avatar-wrap {
       width: 58px;
@@ -85,6 +93,15 @@
       font-size: 0.82rem;
       opacity: 0.95;
       margin-top: 2px;
+    }
+    .btn-toggle-actions {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border-radius: 999px;
     }
     .header-actions {
       display: flex;
@@ -118,9 +135,9 @@
       border-color: #FFB9A8;
     }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--coral-deep);
-      border-color: rgba(255, 255, 255, 0.92);
+      border-color: rgba(255, 255, 255, 0.94);
     }
     .btn-lavender {
       background: var(--lavender);
@@ -158,6 +175,7 @@
       border-radius: 14px;
       padding: 10px 12px;
       font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(145, 58, 38, 0.12);
     }
     .pill-badge {
       background: var(--coral);
@@ -252,6 +270,7 @@
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--coral-deep);
+      box-shadow: 0 4px 12px rgba(145, 58, 38, 0.12);
     }
 
     .toolbar-row {
@@ -451,15 +470,18 @@
   <div class="app">
     <section class="card header-card">
       <div class="header-top">
-        <div class="avatar-wrap">
-          <img id="channelAvatar" alt="猫屋敷美紅 アイコン">
+        <div class="header-main">
+          <div class="avatar-wrap">
+            <img id="channelAvatar" alt="猫屋敷美紅 アイコン">
+          </div>
+          <div>
+            <h1 class="header-title">猫屋敷美紅 活動ログ</h1>
+            <div id="statusText" class="header-status">保存データを読み込み中...</div>
+          </div>
         </div>
-        <div>
-          <h1 class="header-title">猫屋敷美紅 活動ログ</h1>
-          <div id="statusText" class="header-status">保存データを読み込み中...</div>
-        </div>
+        <button id="toggleActionsBtn" class="btn-toggle-actions" type="button">操作非表示</button>
       </div>
-      <div class="header-actions">
+      <div id="headerActions" class="header-actions">
         <button id="syncBtn" class="btn-ghost" type="button">↻ 同期</button>
         <button id="addBtn" class="btn-ghost" type="button">+ 追加</button>
         <button id="settingsBtn" class="btn-ghost" type="button">⚙ 設定</button>
@@ -647,7 +669,8 @@
         apiKey: '',
         channelId: '',
         channelIcon: '',
-        customRulesText: DEFAULT_RULES
+        customRulesText: DEFAULT_RULES,
+        hideHeaderActions: false
       },
       scope: 'すべて',
       contentType: 'すべて',
@@ -935,6 +958,10 @@
       img.src = state.settings.channelIcon || DEFAULT_AVATAR_SVG;
       img.onerror = () => { img.src = DEFAULT_AVATAR_SVG; };
 
+      const hidden = Boolean(state.settings.hideHeaderActions);
+      $('headerActions').classList.toggle('hidden', hidden);
+      $('toggleActionsBtn').textContent = hidden ? '操作表示' : '操作非表示';
+
       const oldest = state.items.map((i) => i.date).filter(Boolean).sort()[0];
       $('statusText').textContent = state.items.length
         ? `保存済み ${state.items.length}件（最古: ${oldest || '-'}）`
@@ -1140,6 +1167,11 @@
     }
 
     function bindEvents() {
+      on('toggleActionsBtn', 'click', () => {
+        state.settings.hideHeaderActions = !state.settings.hideHeaderActions;
+        saveSettings();
+        renderHeader();
+      });
       on('syncBtn', 'click', syncYouTube);
       on('addBtn', 'click', () => openNewModal());
       on('settingsBtn', 'click', () => {
@@ -1188,7 +1220,7 @@
         renderAll();
       });
       on('toggleFilterBodyBtn', 'click', () => {
-        const hidden = $('.filter-card .field-stack').classList.toggle('hidden');
+        const hidden = document.querySelector('.filter-card .field-stack').classList.toggle('hidden');
         $('tagPills').classList.toggle('hidden', hidden);
         $('toggleFilterBodyBtn').textContent = hidden ? '展開する' : '折りたたむ';
       });
