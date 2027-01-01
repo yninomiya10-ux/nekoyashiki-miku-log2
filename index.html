@@ -81,7 +81,7 @@
     .btn-toggle-actions {
       flex-shrink: 0;
       padding: 6px 10px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
       border: 1.5px solid rgba(255, 255, 255, 0.8);
@@ -145,10 +145,15 @@
     .last-year-tag { font-weight: 800; color: var(--coral-deep); font-size: 0.72rem; }
     .last-year-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
     .pill {
-      padding: 6px 11px; border-radius: 999px; border: 1.8px solid #F2B5A5;
-      background: #fff; color: var(--text); font-size: 0.8rem; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; border: 1.6px solid #F2B5A5;
+      background: #fff; color: var(--text); font-size: 0.76rem; font-weight: 700;
+    }
+    .pill.scope-pill, .pill.type-pill {
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      letter-spacing: -0.01em;
     }
     .pill.c0 { border-color: #FF8C73; color: #C64D34; }
     .pill.c1 { border-color: #F2A359; color: #9A5516; }
@@ -167,33 +172,35 @@
       align-items: center;
       gap: 8px;
       font-weight: 800;
+      font-size: 0.92rem;
       color: var(--coral-deep);
     }
-    .filter-head-right { display: flex; align-items: center; gap: 8px; }
-    .btn-mini { padding: 4px 10px; font-size: 0.76rem; border-radius: 999px; }
+    .filter-head-right { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; }
+    .btn-mini { padding: 4px 9px; font-size: 0.72rem; border-radius: 999px; }
 
     .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     @media (max-width: 560px) { .select-grid { grid-template-columns: 1fr; } }
-    select { padding: 8px 10px; width: 100%; }
+    select { padding: 7px 10px; width: 100%; font-size: 0.82rem; }
     .search-wrap { position: relative; display: flex; align-items: center; margin-top: 8px; }
-    .search-wrap input { width: 100%; padding: 8px 34px 8px 12px; }
+    .search-wrap input { width: 100%; padding: 7px 34px 7px 12px; font-size: 0.82rem; }
     .search-clear { position: absolute; right: 6px; padding: 2px 8px; border: none; background: transparent; color: var(--muted); }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; margin-top: 8px; }
+    .check-row { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; margin-top: 8px; }
 
     .toolbar-row {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 10px;
     }
+    .toolbar-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+    .toolbar-btns button { padding: 5px 10px; font-size: 0.74rem; border-radius: 999px; }
     .view-toggle { display: inline-flex; border: 1.5px solid var(--coral); border-radius: 999px; overflow: hidden; background: #fff; }
-    .view-toggle button { border: none; border-radius: 0; background: transparent; color: var(--coral-deep); padding: 6px 13px; }
+    .view-toggle button { border: none; border-radius: 0; background: transparent; color: var(--coral-deep); padding: 5px 11px; font-size: 0.74rem; }
     .view-toggle button.active { background: var(--coral); color: #fff; }
 
     .summary-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
       background: var(--coral-soft); border: 1.5px solid #FFB3A2; border-radius: 14px;
-      padding: 9px 12px; font-size: 0.84rem; font-weight: 800; color: var(--coral-deep);
+      padding: 8px 12px; font-size: 0.8rem; font-weight: 800; color: var(--coral-deep);
     }
 
-    /* 月別アコーディオン：緑を廃止しコーラル＆ラベンダーに統一 */
     .month-group {
       border: 2px solid #FFA591;
       border-radius: 18px;
@@ -215,7 +222,7 @@
     .month-title-wrap { display: flex; align-items: baseline; gap: 8px; }
     .month-num { font-size: 1.15rem; font-weight: 800; }
     .month-year { font-size: 0.82rem; opacity: 0.94; }
-    .month-right { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+    .month-right { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; }
     .month-count { background: rgba(255, 255, 255, 0.25); padding: 2px 9px; border-radius: 999px; }
     .month-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 
@@ -247,6 +254,10 @@
     .tag {
       background: var(--lavender-soft); color: #554DB8; border: 1px solid #D4D0FA;
       padding: 1px 7px; border-radius: 999px; font-weight: 700;
+    }
+    .dur-badge {
+      background: var(--coral-soft); color: var(--coral-deep); border: 1px solid #FFB5A4;
+      padding: 1px 7px; border-radius: 999px; font-weight: 800;
     }
     .sc-badge {
       background: var(--gold-soft); color: #875F00; border: 1px solid #F3C94B;
@@ -301,9 +312,9 @@
     <section class="card header-card">
       <div class="header-top">
         <div class="header-main">
-          <div class="avatar-wrap"><img id="channelAvatar" alt="猫屋敷美紅 アイコン"></div>
+          <div class="avatar-wrap"><img id="channelAvatar" alt="アイコン"></div>
           <div>
-            <h1 class="header-title">猫屋敷美紅 活動ログ</h1>
+            <h1 id="headerTitle" class="header-title">猫屋敷美紅 活動ログ</h1>
             <div id="statusText" class="header-status">保存データを読み込み中...</div>
           </div>
         </div>
@@ -348,7 +359,7 @@
 
     <section class="card">
       <div id="scopePills" class="pill-row"></div>
-      <div id="typePills" class="pill-row" style="margin-top:7px;"></div>
+      <div id="typePills" class="pill-row" style="margin-top:6px;"></div>
     </section>
 
     <section class="card filter-card">
@@ -383,7 +394,7 @@
         </div>
       </div>
       <div class="toolbar-row">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div class="toolbar-btns">
           <button id="openAllMonthsBtn" class="btn-light" type="button">すべて開く</button>
           <button id="closeAllMonthsBtn" class="btn-light" type="button">すべて閉じる</button>
           <button id="resetFilterBtn" class="btn-light" type="button">条件リセット</button>
@@ -468,6 +479,7 @@
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <h3>設定・自動分類ルール</h3>
+      <label>ログタイトル（ヘッダー表示名）<input id="appTitleInput" type="text" placeholder="猫屋敷美紅 活動ログ"></label>
       <label>YouTube Data API v3 キー（ブラウザ内のみ保存）<input id="apiKeyInput" type="text" placeholder="AIza..."></label>
       <label>チャンネルID<input id="channelIdInput" type="text" placeholder="UC..."></label>
       <label>チャンネルアイコンURL（手動上書き・任意）<input id="channelIconInput" type="text" placeholder="https://..."></label>
@@ -489,6 +501,7 @@
   <script>
     const ITEMS_KEY = 'mikulog_items_v1';
     const SETTINGS_KEY = 'mikulog_settings_v1';
+    const DEFAULT_TITLE = '猫屋敷美紅 活動ログ';
     const DEFAULT_RULES = '歌ってみた=歌ってみた';
     const DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#FFE2DA"/><circle cx="50" cy="38" r="16" fill="#FF8C73"/><path d="M20 86c4-18 18-26 30-26s26 8 30 26" fill="#FF8C73"/></svg>'
@@ -501,9 +514,24 @@
     const TYPES = ['すべて', '動画', 'ショート', 'ライブ', '投稿'];
     const BASE_TAGS = ['すべて', 'ソロ雑談', 'コラボ雑談', 'ダジャレ', '開封', 'ゲーム', '歌', '歌ってみた', '演奏', 'ラジオ', '企画', 'ASMR', 'その他'];
 
+    const FALLBACK_TAG_RULES = [
+      { keys: ['歌ってみた', 'cover', 'mv'], tag: '歌ってみた' },
+      { keys: ['歌枠', 'カラオケ', 'singing'], tag: '歌' },
+      { keys: ['asmr', '耳かき', '囁き', '睡眠'], tag: 'ASMR' },
+      { keys: ['にゃるらじ', 'ラジオ', 'radio'], tag: 'ラジオ' },
+      { keys: ['開封', 'グッズ', 'unboxing'], tag: '開封' },
+      { keys: ['ダジャレ', '駄洒落'], tag: 'ダジャレ' },
+      { keys: ['演奏', 'ピアノ', 'ギター'], tag: '演奏' },
+      { keys: ['コラボ', 'with', '／', '/'], tag: 'コラボ雑談' },
+      { keys: ['雑談', '振り返り', 'マシュマロ', '質問箱'], tag: 'ソロ雑談' },
+      { keys: ['企画', '大会', '選手権', '凸待ち', '耐久'], tag: '企画' },
+      { keys: ['ゲーム', '実況', 'プレイ', 'ホラー', 'APEX', 'VALORANT', 'Minecraft', '原神', '8番出口'], tag: 'ゲーム' }
+    ];
+
     const state = {
       items: [],
       settings: {
+        appTitle: DEFAULT_TITLE,
         apiKey: '',
         channelId: '',
         channelIcon: '',
@@ -531,6 +559,16 @@
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
     const normalizeText = (v) => String(v || '').normalize('NFKC').toLowerCase().trim();
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      if (!s) return '';
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    }
 
     function isoToJstDateStr(isoStr) {
       if (!isoStr) return '';
@@ -563,6 +601,22 @@
       return fallbackDate || '';
     }
 
+    function extractCollabFromTitle(title) {
+      const t = String(title || '');
+      const m = /(?:with|×|x|コラボ[:：]?)\s*([^\s【】()（）/／]+)/i.exec(t);
+      if (m && m[1]) return m[1].trim();
+      const slash = /[／/]\s*([^】\s]+)/.exec(t);
+      if (slash && slash[1] && !/にじさんじ/.test(slash[1])) return slash[1].trim();
+      return '';
+    }
+
+    function extractGameFromTitle(title) {
+      const t = String(title || '');
+      const m = /【([^】]{2,30})】/.exec(t);
+      if (m && !/猫屋敷美紅|にじさんじ|歌枠|雑談|告知|メン限/.test(m[1])) return m[1].trim();
+      return '';
+    }
+
     function extractYouTubeId(url) {
       const m = /(?:v=|\/shorts\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(String(url || ''));
       return m ? m[1] : '';
@@ -589,8 +643,11 @@
 
     function classifyByRules(item, rules) {
       if (item.locked) return item.tag || 'その他';
-      const hay = normalizeText([item.title, item.game, item.collab, item.tag].join(' '));
+      const hay = normalizeText([item.title, item.game, item.collab].join(' '));
       for (const r of rules) if (hay.includes(r.key)) return r.tag;
+      for (const fb of FALLBACK_TAG_RULES) {
+        if (fb.keys.some((k) => hay.includes(normalizeText(k)))) return fb.tag;
+      }
       return item.tag || 'その他';
     }
 
@@ -598,6 +655,7 @@
       try {
         const rawSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
         state.settings = { ...state.settings, ...rawSettings };
+        if (!String(state.settings.appTitle || '').trim()) state.settings.appTitle = DEFAULT_TITLE;
         if (!String(state.settings.customRulesText || '').trim()) state.settings.customRulesText = DEFAULT_RULES;
       } catch (_) {}
       try {
@@ -659,15 +717,15 @@
         const el = $(elId);
         if (!el) return;
         el.innerHTML = '';
-        list.forEach((name, idx) => {
+        list.forEach((name) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          const colorCls = elId === 'tagPills' ? ` c${idx % 4}` : '';
-          btn.className = 'pill' + colorCls + (isType ? ' type-pill' : '') + (activeVal === name ? ' active' : '');
+          const kindCls = isType ? ' type-pill' : ' scope-pill';
+          btn.className = 'pill' + kindCls + (activeVal === name ? ' active' : '');
           const count = isType
             ? (name === 'すべて' ? state.items.length : state.items.filter((i) => i.contentType === name).length)
             : (name === 'すべて' ? state.items.length : state.items.filter((i) => i.scope === name).length);
-          btn.textContent = elId === 'tagPills' ? name : `${name} ${count}`;
+          btn.textContent = `${name} ${count}`;
           btn.addEventListener('click', () => { onSelect(name); renderAll(); });
           el.appendChild(btn);
         });
@@ -679,8 +737,9 @@
       getAllTags().forEach((tag, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
+        const cnt = tag === 'すべて' ? state.items.length : state.items.filter((i) => i.tag === tag).length;
         btn.className = `pill c${idx % 4}` + (state.tag === tag ? ' active' : '');
-        btn.textContent = tag;
+        btn.textContent = tag === 'すべて' ? tag : `${tag} ${cnt}`;
         btn.addEventListener('click', () => { state.tag = tag; renderAll(); });
         tagEl.appendChild(btn);
       });
@@ -724,6 +783,7 @@
       const sc = it.sc && it.sc.enabled ? it.sc : null;
       const scAmount = sc && sc.amount ? ` ¥${Number(sc.amount).toLocaleString('ja-JP')}` : '';
       const thumb = getThumbnail(it);
+      const durText = formatDuration(it.durationSec);
       return `
         <article class="item-card">
           <div class="date-col">
@@ -742,6 +802,7 @@
               <span class="tag">${escapeHtml(it.scope || '自ch')}</span>
               <span class="tag">${escapeHtml(it.contentType || '動画')}</span>
               ${it.tag ? `<span class="tag">${escapeHtml(it.tag)}</span>` : ''}
+              ${durText ? `<span class="dur-badge">⏱ ${durText}</span>` : ''}
               ${it.game ? `<span class="tag">🎮 ${escapeHtml(it.game)}</span>` : ''}
               ${it.collab ? `<span class="tag">🤝 ${escapeHtml(it.collab)}</span>` : ''}
               ${sc ? `<span class="sc-badge">💛 スパチャ${scAmount}</span>` : ''}
@@ -840,6 +901,10 @@
     }
 
     function renderHeader() {
+      const title = state.settings.appTitle || DEFAULT_TITLE;
+      $('headerTitle').textContent = title;
+      document.title = title;
+
       const img = $('channelAvatar');
       img.src = state.settings.channelIcon || DEFAULT_AVATAR_SVG;
       img.onerror = () => { img.src = DEFAULT_AVATAR_SVG; };
@@ -988,6 +1053,12 @@
           const isLive = Boolean(detail && detail.liveStreamingDetails);
           const contentType = isLive ? 'ライブ' : (dur > 0 && dur <= 60 ? 'ショート' : '動画');
           const prev = existingMap.get(vid);
+          const game = (prev && prev.game) || extractGameFromTitle(base.title);
+          const collab = (prev && prev.collab) || extractCollabFromTitle(base.title);
+          const nextTag = (prev && prev.locked)
+            ? prev.tag
+            : classifyByRules({ title: base.title, game, collab, tag: '' }, rules);
+
           existingMap.set(vid, {
             id: vid,
             title: prev && prev.locked ? prev.title : base.title,
@@ -996,10 +1067,10 @@
             thumbnail: (prev && prev.thumbnail) || base.thumbnail,
             scope: prev && prev.locked ? prev.scope : '自ch',
             contentType: prev && prev.locked ? prev.contentType : contentType,
-            tag: prev && prev.locked ? prev.tag : classifyByRules({ title: base.title, tag: prev ? prev.tag : '' }, rules),
-            game: prev ? prev.game : '',
-            collab: prev ? prev.collab : '',
-            durationSec: dur,
+            tag: nextTag,
+            game,
+            collab,
+            durationSec: dur || (prev ? prev.durationSec : 0),
             locked: prev ? Boolean(prev.locked) : false,
             sc: prev && prev.sc ? prev.sc : { enabled: false, amount: 0, note: '' }
           });
@@ -1015,9 +1086,11 @@
       let updated = 0;
       state.items = state.items.map((it) => {
         if (it.locked) return it;
-        const nextTag = classifyByRules(it, rules);
-        if (nextTag !== it.tag) updated++;
-        return { ...it, tag: nextTag };
+        const game = it.game || extractGameFromTitle(it.title);
+        const collab = it.collab || extractCollabFromTitle(it.title);
+        const nextTag = classifyByRules({ ...it, game, collab, tag: '' }, rules);
+        if (nextTag !== it.tag || game !== it.game || collab !== it.collab) updated++;
+        return { ...it, game, collab, tag: nextTag };
       });
       saveItems();
       renderAll();
@@ -1030,6 +1103,7 @@
       on('syncBtn', 'click', syncYouTube);
       on('addBtn', 'click', () => openNewModal());
       on('settingsBtn', 'click', () => {
+        $('appTitleInput').value = state.settings.appTitle || DEFAULT_TITLE;
         $('apiKeyInput').value = state.settings.apiKey || '';
         $('channelIdInput').value = state.settings.channelId || '';
         $('channelIconInput').value = state.settings.channelIcon || '';
@@ -1039,6 +1113,7 @@
       });
       on('closeSettingsBtn', 'click', () => $('settingsModal').classList.remove('open'));
       on('saveSettingsBtn', 'click', () => {
+        state.settings.appTitle = $('appTitleInput').value.trim() || DEFAULT_TITLE;
         state.settings.apiKey = $('apiKeyInput').value.trim();
         state.settings.channelId = $('channelIdInput').value.trim();
         state.settings.channelIcon = $('channelIconInput').value.trim();
