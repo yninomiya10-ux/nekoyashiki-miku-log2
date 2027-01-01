@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>猫屋敷美紅 活動ログ</title>
+<style>
+  :root {
+    --main: #FF8C73;
+    --main-dark: #e67259;
+    --main-soft: #fff1ed;
+    --accent: #9992E8;
+    --accent-soft: #f2f1fc;
+    --bg: #fdf8f7;
+    --card: #ffffff;
+    --text: #2e2938;
+    --muted: #6e677d;
+    --line-main: #f3b5a8;
+    --line-accent: #c5c1f3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg) 220px);
+    color: var(--text);
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 12px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card); border: 2px solid var(--line-main); border-radius: 18px; padding: 10px 12px;
+    box-shadow: 0 6px 18px rgba(255, 140, 115, 0.12);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+    background: linear-gradient(135deg, var(--main), var(--accent));
+    color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 13px;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .title { font-weight: 800; font-size: 16px; line-height: 1.2; white-space: nowrap; }
+  .sync-meta { font-size: 11px; color: var(--muted); }
+  .actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+  button, select, input, textarea {
+    font: inherit; color: var(--text);
+    border: 1.5px solid var(--line-main); background: var(--card);
+    border-radius: 12px; padding: 7px 11px; font-size: 13px;
+  }
+  button { cursor: pointer; font-weight: 700; transition: .15s; touch-action: manipulation; }
+  button.primary { background: var(--main); color: #fff; border-color: var(--main); }
+  button.primary:active { background: var(--main-dark); }
+  button.round-sync {
+    width: 36px; height: 36px; padding: 0; border-radius: 50%;
+    display: inline-grid; place-items: center; font-size: 16px;
+    background: var(--main); color: #fff; border-color: var(--main);
+  }
+  button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.active { background: var(--main); color: #fff; border-color: var(--main); }
+  button.ghost-accent { border-color: var(--line-accent); color: #5b53b8; background: var(--accent-soft); }
+  button.pill { border-radius: 999px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi {
+    background: var(--card); border: 2px solid var(--line-main); border-radius: 16px;
+    padding: 10px 6px; text-align: center;
+  }
+  .kpi.accent-kpi { border-color: var(--line-accent); }
+  .kpi .label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi .num { font-size: 20px; font-weight: 800; color: var(--main-dark); margin: 2px 0; }
+  .kpi.accent-kpi .num { color: #675fd1; }
+  .kpi .date { font-size: 11px; color: var(--muted); }
+
+  .today-box {
+    margin-top: 10px; background: var(--card); border: 2px solid var(--line-accent);
+    border-radius: 16px; padding: 10px 12px; display: flex; gap: 10px; align-items: center;
+  }
+  .today-badge {
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+
+  .scopes, .content-tabs, .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .content-tabs {
+    background: var(--card); border: 2px solid var(--line-accent); border-radius: 14px; padding: 6px;
+  }
+  .content-tabs button {
+    flex: 1 1 auto; border-color: transparent; background: transparent; padding: 6px 8px; font-size: 12px; border-radius: 10px;
+  }
+  .content-tabs button.active { background: var(--accent); color: #fff; }
+
+  .panel {
+    margin-top: 10px; background: var(--card); border: 2px solid var(--line-main);
+    border-radius: 18px; padding: 12px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; }
+  .tags button { border-radius: 999px; border-color: var(--line-accent); font-size: 12px; padding: 6px 10px; }
+  .tags button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .filters label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  .filters select { width: 100%; }
+
+  .list-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .view-switch { display: inline-flex; background: var(--main-soft); border: 1.5px solid var(--line-main); border-radius: 999px; padding: 2px; }
+  .view-switch button { border: none; background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 12px; }
+  .view-switch button.active { background: var(--main); color: #fff; }
+
+  .month { margin-top: 12px; border: 2px solid var(--line-main); border-radius: 18px; background: var(--card); overflow: hidden; }
+  .month-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; background: linear-gradient(90deg, var(--main-soft), var(--accent-soft));
+    font-weight: 800; cursor: pointer;
+  }
+  .month-count { background: var(--main); color: #fff; font-size: 12px; padding: 2px 10px; border-radius: 999px; }
+  .item {
+    display: grid; grid-template-columns: 44px 96px 1fr auto; gap: 10px;
+    padding: 10px 12px; border-top: 1px solid #f4e2de; align-items: center;
+  }
+  .item.member { background: #faf9ff; border-left: 4px solid var(--accent); }
+  .date-col { text-align: center; font-weight: 800; color: var(--main-dark); font-size: 16px; }
+  .date-col small { display: block; color: var(--muted); font-weight: 700; font-size: 11px; }
+  .thumb { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; background: var(--main-soft); display: block; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--main-soft); color: var(--main-dark); }
+  .badge.type { background: #ffe8e2; color: #c44a32; }
+  .badge.dur { background: #e8f5e9; color: #2e7d32; }
+  .badge.member { background: var(--accent-soft); color: #5b53b8; }
+  .badge.lock { background: #eef0ff; color: #4c44a8; }
+  .badge.date-note { background: #f2f1fc; color: #5b53b8; }
+  .item-title { font-weight: 700; font-size: 13px; line-height: 1.35; word-break: break-word; }
+  .item-title a { color: inherit; text-decoration: none; }
+  .item-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .cal-wrap { margin-top: 12px; border: 2px solid var(--line-main); border-radius: 18px; background: var(--card); overflow: hidden; }
+  .cal-head {
+    background: linear-gradient(90deg, var(--main), var(--accent)); color: #fff;
+    padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .cal-head button { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); color: #fff; padding: 4px 10px; font-size: 12px; border-radius: 999px; }
+  .cal-head button.active { background: #fff; color: var(--main-dark); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-wd { text-align: center; font-size: 11px; font-weight: 800; padding: 6px 0; color: #5b53b8; background: var(--accent-soft); border-bottom: 1px solid #e6e3fa; }
+  .cal-cell {
+    min-height: 64px; border-right: 1px solid #f4e2de; border-bottom: 1px solid #f4e2de;
+    padding: 4px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cal-cell.other { background: #faf6f5; opacity: 0.55; }
+  .cal-cell.selected { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-soft); }
+  .cal-day { font-size: 11px; font-weight: 800; color: var(--text); }
+  .cal-cnt { display: inline-block; background: var(--main); color: #fff; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; align-self: flex-end; }
+  .cal-cnt.mem { background: var(--accent); }
+  .cal-detail { margin-top: 10px; border: 2px solid var(--line-accent); border-radius: 16px; background: var(--card); overflow: hidden; }
+  .cal-detail-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--accent-soft); font-weight: 800; font-size: 13px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(30, 24, 45, 0.5);
+    display: none; align-items: center; justify-content: center; padding: 12px; z-index: 9999;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--card); border: 2px solid var(--line-accent); border-radius: 18px;
+    padding: 16px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 18px 40px rgba(30, 24, 45, 0.25);
+  }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+  .field input[type="text"], .field input[type="url"], .field input[type="password"], .field input[type="date"], .field input[type="time"], .field input[type="number"], .field select, .field textarea { width: 100%; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .dialog-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .status-msg { margin-top: 8px; font-size: 12px; color: #5b53b8; font-weight: 700; }
+
+  @media (max-width: 600px) {
+    .filters, .row2 { grid-template-columns: 1fr; }
+    .item { grid-template-columns: 38px 80px 1fr; }
+    .thumb { width: 80px; height: 45px; }
+    .item-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="avatar" id="avatarBox">美紅</div>
+      <div>
+        <div class="title">猫屋敷美紅 活動ログ</div>
+        <div class="sync-meta" id="syncMeta">未同期</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="round-sync" id="syncBtn" title="YouTubeと投稿を同期">↻</button>
+      <button type="button" class="ghost-accent pill" id="addBtn">+ 追加</button>
+      <button type="button" class="pill" id="settingsBtn">⚙ 設定</button>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="today-box" id="todayBox"></div>
+
+  <div class="scopes" id="scopes"></div>
+  <div class="content-tabs" id="contentTabs"></div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span><span style="color:var(--accent);">●</span> 絞り込み</span>
+      <span class="sync-meta" id="resultCount" style="background:var(--accent-soft);color:#5b53b8;padding:3px 10px;border-radius:999px;font-weight:800;">全0件</span>
+    </div>
+    <div class="tags" id="tags"></div>
+    <div class="filters">
+      <div><label>ゲームタイトル</label><select id="gameFilter"><option value="">すべてのタイトル</option></select></div>
+      <div><label>コラボ相手</label><select id="collabFilter"><option value="">すべての相手</option></select></div>
+      <div>
+        <label>並び替え</label>
+        <select id="sortOrder">
+          <option value="date_desc">日付が新しい順</option>
+          <option value="date_asc">日付が古い順</option>
+          <option value="dur_desc">配信・動画時間が長い順</option>
+          <option value="dur_asc">配信・動画時間が短い順</option>
+        </select>
+      </div>
+    </div>
+    <div class="list-tools">
+      <button type="button" id="resetBtn" style="border:none;background:transparent;color:#5b53b8;text-decoration:underline;padding:4px;">条件リセット</button>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" id="toggleAllBtn" class="pill" style="font-size:12px;padding:5px 10px;">すべて閉じる</button>
+        <div class="view-switch">
+          <button type="button" id="viewListBtn" class="active">縦長</button>
+          <button type="button" id="viewCalBtn">カレンダー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusMsg" class="status-msg"></div>
+  <div id="mainContent"></div>
+</div>
+
+<!-- 追加・編集モーダル -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal-card">
+    <form id="itemForm">
+      <h3 id="itemModalTitle" style="margin:0 0 12px;">記録の編集</h3>
+      <input type="hidden" id="editId" />
+      <div class="row2">
+        <div class="field"><label>日付 (YYYY-MM-DD)</label><input type="date" id="fDate" required /></div>
+        <div class="field">
+          <label>種別（YouTubeタブ）</label>
+          <select id="fType">
+            <option value="live">ライブ</option>
+            <option value="video">動画</option>
+            <option value="short">ショート</option>
+            <option value="post">投稿</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>配信場所</label>
+          <select id="fScope"><option value="self">自ch</option><option value="other">他ch出演</option></select>
+        </div>
+        <div class="field"><label>メンバー限定</label><select id="fMember"><option value="0">通常</option><option value="1">メンバー限定</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>タグ</label><select id="fTag"></select></div>
+        <div class="field"><label>ゲームタイトル</label><input type="text" id="fGame" placeholder="例: Minecraft" /></div>
+      </div>
+      <div class="field"><label>コラボ相手（カンマ区切り）</label><input type="text" id="fCollab" placeholder="例: ○○, △△" /></div>
+      <div class="field"><label>タイトル</label><input type="text" id="fTitle" required /></div>
+      <div class="field"><label>URL</label><input type="url" id="fUrl" placeholder="https://www.youtube.com/watch?v=..." /></div>
+      <div class="field"><label>サムネイルURL</label><input type="url" id="fThumb" placeholder="https://i.ytimg.com/vi/.../hqdefault.jpg" /></div>
+      <div class="dialog-actions">
+        <button type="button" id="deleteItemBtn" style="color:#b42318;border-color:#f5b5b0;">削除</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="cancelItemBtn">キャンセル</button>
+          <button type="submit" class="primary">保存（保護ロック）</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card">
+    <form id="settingsForm">
+      <h3 style="margin:0 0 12px;">設定・日付補正・投稿フィード</h3>
+      <div class="field"><label>YouTube Data API v3 キー</label><input type="password" id="sApiKey" autocomplete="off" /></div>
+      <div class="field"><label>チャンネルID (UC...)</label><input type="text" id="sChannelId" placeholder="UC..." /></div>
+      <div class="field">
+        <label>投稿JSON/RSSフィードURL（初期値: ./posts.json）</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="sPostFeedUrl" placeholder="./posts.json" />
+          <button type="button" id="fetchPostsBtn" style="white-space:nowrap;">投稿を取り込み</button>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>デビュー日</label><input type="date" id="sDebut" /></div>
+        <div class="field"><label>誕生日 (MM-DD)</label><input type="text" id="sBirthday" placeholder="03-27" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>記念日ラベル</label><input type="text" id="sAnnivLabel" placeholder="2周年まで" /></div>
+        <div class="field"><label>記念日日付</label><input type="date" id="sAnnivDate" /></div>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="sTitleDatePriority" />
+        <label for="sTitleDatePriority">タイトル内の日付を優先する（例: 12月29日 / 12/29）</label>
+      </div>
+      <div class="row2">
+        <div class="check-row" style="margin:0;">
+          <input type="checkbox" id="sNightEnabled" />
+          <label for="sNightEnabled">深夜枠の前日補正を有効にする</label>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>しきい値（この時刻まで前日扱い）</label>
+          <input type="time" id="sNightCutoff" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>ショート動画判定の上限秒数（これ以下または #shorts をショート判定）</label>
+        <input type="number" id="sShortMaxSec" min="1" max="300" step="1" />
+      </div>
+      <div class="field"><label>タグ一覧（カンマ区切り）</label><input type="text" id="sTags" /></div>
+      <div class="field"><label>自動分類ルール（1行につき タグ: キーワード1, キーワード2）</label><textarea id="sRules" rows="5"></textarea></div>
+      <div class="dialog-actions">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="accent" id="exportHtmlBtn">HTML書き出し</button>
+          <button type="button" id="exportBtn">JSON書き出し</button>
+          <button type="button" id="importBtn">JSON読み込み</button>
+          <input type="file" id="importFile" accept="application/json" hidden />
+          <button type="button" id="clearAllBtn" style="color:#b42318;border-color:#f5b5b0;">全件消去</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="closeSettingsBtn">閉じる</button>
+          <button type="submit" class="primary">保存して再補正</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script id="embedded-data" type="application/json">{}</script>
+<script>
+(function () {
+  const STORAGE_KEY = "miku_log_items_v8";
+  const SETTINGS_KEY = "miku_log_settings_v8";
+  const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+  const TYPE_LABELS = { all: "すべて", video: "動画", short: "ショート", live: "ライブ", post: "投稿" };
+
+  const DEFAULT_SETTINGS = {
+    apiKey: "",
+    channelId: "",
+    channelIcon: "",
+    postFeedUrl: "./posts.json",
+    debut: "2025-08-14",
+    birthday: "03-27",
+    annivLabel: "2周年まで",
+    annivDate: "2027-08-14",
+    lastSync: "",
+    titleDatePriority: true,
+    nightShiftEnabled: true,
+    nightShiftCutoff: "05:50",
+    shortMaxSec: 60,
+    tags: ["ソロ雑談", "コラボ雑談", "ゲーム", "歌", "企画", "ASMR", "ラジオ", "その他"],
+    rulesText: [
+      "メンバー限定: メン限, メンバーシップ, 会員限定",
+      "歌: 歌枠, 歌ってみた, cover, カバー, 歌唱, ライブ",
+      "ASMR: asmr, 耳かき, 睡眠, 吐息",
+      "コラボ雑談: コラボ, 凸待ち, オフコラボ",
+      "ゲーム: ゲーム, 実況, プレイ, #",
+      "ラジオ: ラジオ, 深夜ラジオ",
+      "企画: 企画, 大会, 耐久, 振り返り, 誕生日, 記念"
+    ].join("\n")
+  };
+
+  function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function safeSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+  function safeParse(str, fallback) { try { return str ? JSON.parse(str) : fallback; } catch (e) { return fallback; } }
+
+  function readEmbedded() {
+    var el = document.getElementById("embedded-data");
+    return safeParse(el ? el.textContent : "{}", {});
+  }
+
+  var EMBEDDED = readEmbedded();
+  var settings = loadSettings();
+  var items = loadItems();
+  var now = new Date();
+  var state = {
+    scope: "all",
+    contentType: "all",
+    tag: "すべて",
+    game: "",
+    collab: "",
+    sortOrder: "date_desc",
+    allOpen: true,
+    view: "list",
+    calYear: now.getFullYear(),
+    calMonth: now.getMonth() + 1,
+    weekStart: 0,
+    selectedDate: ""
+  };
+
+  function loadSettings() {
+    var saved = safeParse(safeGet(SETTINGS_KEY), null);
+    if (saved) return Object.assign({}, DEFAULT_SETTINGS, saved);
+    if (EMBEDDED.settings) return Object.assign({}, DEFAULT_SETTINGS, EMBEDDED.settings);
+    return Object.assign({}, DEFAULT_SETTINGS);
+  }
+  function saveSettings() { safeSet(SETTINGS_KEY, JSON.stringify(settings)); }
+
+  function loadItems() {
+    var saved = safeParse(safeGet(STORAGE_KEY), null);
+    if (Array.isArray(saved)) return saved;
+    if (Array.isArray(EMBEDDED.items)) return EMBEDDED.items;
+    return [];
+  }
+  function saveItems() { safeSet(STORAGE_KEY, JSON.stringify(items)); }
+
+  function normalizeType(ct) {
+    return (ct === "video" || ct === "short" || ct === "live" || ct === "post") ? ct : "video";
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function setStatus(msg) {
+    var el = document.getElementById("statusMsg");
+    if (el) el.textContent = msg || "";
+  }
+
+  function formatDuration(sec) {
+    var s = Math.max(0, Number(sec) || 0);
+    if (!s) return "";
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    if (h > 0) return h + ":" + String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    return m + ":" + String(r).padStart(2, "0");
+  }
+
+  function toJstParts(iso) {
+    if (!iso) return { date: "", time: "" };
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return { date: String(iso).slice(0, 10), time: "" };
+    var jst = new Date(d.getTime() + 9 * 3600000);
+    var y = jst.getUTCFullYear();
+    var m = String(jst.getUTCMonth() + 1).padStart(2, "0");
+    var day = String(jst.getUTCDate()).padStart(2, "0");
+    var hh = String(jst.getUTCHours()).padStart(2, "0");
+    var mm = String(jst.getUTCMinutes()).padStart(2, "0");
+    return { date: y + "-" + m + "-" + day, time: hh + ":" + mm };
+  }
+
+  function shiftDays(dateStr, delta) {
+    var p = String(dateStr || "").split("-").map(Number);
+    if (p.length !== 3 || !p[0]) return dateStr;
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta));
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+  }
+
+  function extractDateFromTitle(title, refDate) {
+    var t = String(title || "");
+    var full = t.match(/(20\d{2})[\/\-\.年]\s*(\d{1,2})[\/\-\.月]\s*(\d{1,2})日?/);
+    if (full) return full[1] + "-" + String(full[2]).padStart(2, "0") + "-" + String(full[3]).padStart(2, "0");
+    var md = t.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/) || t.match(/(?:^|[^\d])(\d{1,2})\/(\d{1,2})(?:[^\d]|$)/);
+    if (md) {
+      var refY = Number(String(refDate || "2026-01-01").slice(0, 4)) || 2026;
+      var refM = Number(String(refDate || "2026-01-01").slice(5, 7)) || 1;
+      var m = Number(md[1]), d = Number(md[2]);
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        var y = refY;
+        if (refM === 1 && m === 12) y -= 1;
+        else if (refM === 12 && m === 1) y += 1;
+        return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      }
+    }
+    return "";
+  }
+
+  function resolveDate(title, rawDate, rawTime) {
+    if (settings.titleDatePriority) {
+      var td = extractDateFromTitle(title, rawDate);
+      if (td) return { date: td, source: "title" };
+    }
+    if (settings.nightShiftEnabled && rawDate && rawTime && settings.nightShiftCutoff) {
+      if (rawTime <= settings.nightShiftCutoff) return { date: shiftDays(rawDate, -1), source: "night" };
+    }
+    return { date: rawDate, source: "raw" };
+  }
+
+  function parseRules(text) {
+    return String(text || "").split("\n").map(function (line) {
+      var idx = line.indexOf(":");
+      if (idx === -1) return null;
+      var tag = line.slice(0, idx).trim();
+      var keywords = line.slice(idx + 1).split(",").map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+      return tag && keywords.length ? { tag: tag, keywords: keywords } : null;
+    }).filter(Boolean);
+  }
+
+  function classifyTitle(title) {
+    var lower = String(title || "").toLowerCase();
+    var rules = parseRules(settings.rulesText);
+    var isMember = rules.filter(function (r) { return r.tag === "メンバー限定"; }).some(function (r) {
+      return r.keywords.some(function (k) { return lower.indexOf(k) !== -1; });
+    });
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i].tag === "メンバー限定") continue;
+      if (rules[i].keywords.some(function (k) { return lower.indexOf(k) !== -1; })) {
+        return { tag: rules[i].tag, member: isMember };
+      }
+    }
+    return { tag: "その他", member: isMember };
+  }
+
+  function extractGame(title) {
+    var m = String(title || "").match(/【([^】]{2,30})】/);
+    if (m && !/(雑談|歌枠|メン限|メンバー限定|告知|振り返り|記念|ラジオ|ASMR)/i.test(m[1])) return m[1].trim();
+    var h = String(title || "").match(/#([^\s#【】]+)/);
+    return h ? h[1].trim() : "";
+  }
+
+  function isoDurationSec(iso) {
+    var m = String(iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+    if (!m) return 0;
+    return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+  }
+
+  function dayDiff(a, b) {
+    var da = new Date(a + "T00:00:00");
+    var db = new Date(b + "T00:00:00");
+    return Math.round((db - da) / 86400000);
+  }
+
+  function renderHeader() {
+    document.getElementById("syncMeta").textContent = settings.lastSync ? "最終同期: " + settings.lastSync : "未同期";
+    var av = document.getElementById("avatarBox");
+    if (settings.channelIcon) {
+      av.innerHTML = '<img src="' + esc(settings.channelIcon) + '" alt="美紅" onerror="this.parentNode.textContent=\'美紅\'" />';
+    } else {
+      av.textContent = "美紅";
+    }
+  }
+
+  function renderKpis() {
+    var today = new Date().toISOString().slice(0, 10);
+    var elapsed = settings.debut ? dayDiff(settings.debut, today) + 1 : 0;
+    var toAnniv = settings.annivDate ? Math.max(0, dayDiff(today, settings.annivDate)) : 0;
+    var y = new Date().getFullYear();
+    var bday = y + "-" + (settings.birthday || "03-27");
+    if (bday < today) bday = (y + 1) + "-" + (settings.birthday || "03-27");
+    var toBday = dayDiff(today, bday);
+
+    document.getElementById("kpis").innerHTML =
+      '<div class="kpi"><div class="label">デビューから</div><div class="num">' + elapsed + '日目</div><div class="date">' + esc(settings.debut || "-") + '</div></div>' +
+      '<div class="kpi"><div class="label">' + esc(settings.annivLabel || "記念日まで") + '</div><div class="num">' + toAnniv + '日</div><div class="date">' + esc(settings.annivDate || "-") + '</div></div>' +
+      '<div class="kpi accent-kpi"><div class="label">誕生日まで</div><div class="num">' + toBday + '日</div><div class="date">' + esc(bday) + '</div></div>';
+
+    var md = today.slice(5);
+    var past = items.filter(function (x) { return x.date && x.date.endsWith("-" + md) && x.date < today; })
+      .sort(function (a, b) { return b.date.localeCompare(a.date); })[0];
+    document.getElementById("todayBox").innerHTML =
+      '<span class="today-badge">去年の今日</span>' +
+      '<div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+      (past ? '<a href="' + esc(past.url || "#") + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">' + esc(past.title) + '</a>' : "該当する記録はありません") +
+      '</div>';
+  }
+
+  function scopedItems() {
+    return items.filter(function (x) {
+      if (state.scope === "self" && x.scope !== "self") return false;
+      if (state.scope === "other" && x.scope !== "other") return false;
+      if (state.scope === "member" && !x.member) return false;
+      return true;
+    });
+  }
+
+  function sortItems(list) {
+    var copy = list.slice();
+    if (state.sortOrder === "date_asc") {
+      copy.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+    } else if (state.sortOrder === "dur_desc") {
+      copy.sort(function (a, b) { return (Number(b.durationSec) || 0) - (Number(a.durationSec) || 0); });
+    } else if (state.sortOrder === "dur_asc") {
+      copy.sort(function (a, b) {
+        var da = Number(a.durationSec) || 99999999;
+        var db = Number(b.durationSec) || 99999999;
+        return da - db;
+      });
+    } else {
+      copy.sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+    }
+    return copy;
+  }
+
+  function filteredItems() {
+    var arr = scopedItems().filter(function (x) {
+      if (state.contentType !== "all" && normalizeType(x.contentType) !== state.contentType) return false;
+      if (state.tag !== "すべて" && x.tag !== state.tag) return false;
+      if (state.game && x.game !== state.game) return false;
+      if (state.collab && (x.collab || []).indexOf(state.collab) === -1) return false;
+      return true;
+    });
+    return sortItems(arr);
+  }
+
+  function renderFilters() {
+    var scCounts = {
+      all: items.length,
+      self: items.filter(function (x) { return x.scope === "self"; }).length,
+      other: items.filter(function (x) { return x.scope === "other"; }).length,
+      member: items.filter(function (x) { return x.member; }).length
+    };
+    document.getElementById("scopes").innerHTML = [
+      ["all", "すべて " + scCounts.all],
+      ["self", "自ch " + scCounts.self],
+      ["other", "他ch出演 " + scCounts.other],
+      ["member", "メンバー限定 " + scCounts.member]
+    ].map(function (p) {
+      return '<button type="button" class="pill ' + (state.scope === p[0] ? "active" : "") + '" data-scope="' + p[0] + '">' + p[1] + '</button>';
+    }).join("");
+
+    var sc = scopedItems();
+    var tCounts = { all: sc.length, video: 0, short: 0, live: 0, post: 0 };
+    sc.forEach(function (x) { tCounts[normalizeType(x.contentType)] += 1; });
+    document.getElementById("contentTabs").innerHTML = ["all", "video", "short", "live", "post"].map(function (k) {
+      return '<button type="button" class="' + (state.contentType === k ? "active" : "") + '" data-ctype="' + k + '">' + TYPE_LABELS[k] + " " + tCounts[k] + '</button>';
+    }).join("");
+
+    var tagList = ["すべて"].concat(settings.tags.filter(function (t) { return t !== "すべて"; }));
+    document.getElementById("tags").innerHTML = tagList.map(function (t) {
+      return '<button type="button" class="' + (state.tag === t ? "active" : "") + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join("");
+
+    var games = Array.from(new Set(items.map(function (x) { return x.game; }).filter(Boolean))).sort();
+    var collabs = Array.from(new Set(items.reduce(function (a, x) { return a.concat(x.collab || []); }, []).filter(Boolean))).sort();
+    fillSelect("gameFilter", games, state.game, "すべてのタイトル");
+    fillSelect("collabFilter", collabs, state.collab, "すべての相手");
+    document.getElementById("sortOrder").value = state.sortOrder;
+
+    document.getElementById("viewListBtn").className = state.view === "list" ? "active" : "";
+    document.getElementById("viewCalBtn").className = state.view === "calendar" ? "active" : "";
+    var isFlat = state.sortOrder === "dur_desc" || state.sortOrder === "dur_asc";
+    document.getElementById("toggleAllBtn").style.display = (state.view === "list" && !isFlat) ? "inline-block" : "none";
+    document.getElementById("toggleAllBtn").textContent = state.allOpen ? "すべて閉じる" : "すべて開く";
+  }
+
+  function fillSelect(id, values, current, placeholder) {
+    var el = document.getElementById(id);
+    el.innerHTML = '<option value="">' + esc(placeholder) + '</option>' + values.map(function (v) {
+      return '<option value="' + esc(v) + '"' + (v === current ? " selected" : "") + '>' + esc(v) + '</option>';
+    }).join("");
+  }
+
+  function itemRowHtml(r) {
+    var d = new Date((r.date || "") + "T00:00:00");
+    var w = isNaN(d.getTime()) ? "" : WEEKDAYS[d.getDay()];
+    var note = "";
+    if (r.dateSource === "title") note = '<span class="badge date-note">タイトル日付</span>';
+    else if (r.dateSource === "night") note = '<span class="badge date-note">前日補正</span>';
+    var durStr = formatDuration(r.durationSec);
+    var subParts = [];
+    if (r.pubText && normalizeType(r.contentType) === "post") subParts.push("投稿表記: " + r.pubText);
+    if (r.rawDate && r.rawTime && r.dateSource === "night") subParts.push("元: " + r.rawDate.slice(5).replace("-", "/") + " " + r.rawTime);
+    if (r.game) subParts.push("ゲーム: " + r.game);
+    if (r.collab && r.collab.length) subParts.push("コラボ: " + r.collab.join(", "));
+    var ct = normalizeType(r.contentType);
+    return (
+      '<div class="item ' + (r.member ? "member" : "") + '">' +
+        '<div class="date-col">' + esc((r.date || "").slice(8, 10)) + '<small>' + w + '</small></div>' +
+        '<img class="thumb" src="' + esc(r.thumb || "") + '" alt="" loading="lazy" />' +
+        '<div>' +
+          '<div class="badges">' +
+            '<span class="badge type">' + esc(TYPE_LABELS[ct] || "動画") + '</span>' +
+            (durStr ? '<span class="badge dur">' + esc(durStr) + '</span>' : "") +
+            (r.member ? '<span class="badge member">メンバー限定</span>' : "") +
+            '<span class="badge">' + esc(r.tag || "その他") + '</span>' +
+            note +
+            (r.locked ? '<span class="badge lock">🔒 保護</span>' : "") +
+          '</div>' +
+          '<div class="item-title">' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a>' : esc(r.title)) + '</div>' +
+          (subParts.length ? '<div class="item-sub">' + esc(subParts.join(" / ")) + '</div>' : "") +
+        '</div>' +
+        '<div class="item-actions"><button type="button" data-edit="' + esc(r.id) + '" style="padding:5px 10px;font-size:12px;">編集</button></div>' +
+      '</div>'
+    );
+  }
+
+  function renderMain() {
+    var list = filteredItems();
+    document.getElementById("resultCount").textContent = "全" + list.length + "件";
+    var container = document.getElementById("mainContent");
+
+    if (state.view === "list") {
+      if (!list.length) {
+        container.innerHTML = '<div class="panel" style="text-align:center;color:var(--muted);">表示する記録がありません。「↻」で同期するか、「+ 追加」から登録してください。</div>';
+        return;
+      }
+      var isFlat = state.sortOrder === "dur_desc" || state.sortOrder === "dur_asc";
+      if (isFlat) {
+        container.innerHTML = '<div class="month">' +
+          '<div class="month-head"><span>' + (state.sortOrder === "dur_desc" ? "配信・動画時間が長い順" : "配信・動画時間が短い順") + '</span><span class="month-count">' + list.length + '件</span></div>' +
+          '<div class="month-body">' + list.map(itemRowHtml).join("") + '</div>' +
+        '</div>';
+        return;
+      }
+      var groups = {};
+      list.forEach(function (x) {
+        var ym = (x.date || "0000-00").slice(0, 7);
+        (groups[ym] = groups[ym] || []).push(x);
+      });
+      var keys = Object.keys(groups).sort(function (a, b) {
+        return state.sortOrder === "date_asc" ? a.localeCompare(b) : b.localeCompare(a);
+      });
+      container.innerHTML = keys.map(function (ym) {
+        var rows = groups[ym];
+        var p = ym.split("-");
+        return (
+          '<div class="month">' +
+            '<div class="month-head" data-month-toggle="' + ym + '"><span>' + p[0] + '年 ' + Number(p[1]) + '月</span><span class="month-count">' + rows.length + '件</span></div>' +
+            '<div class="month-body" style="display:' + (state.allOpen ? "block" : "none") + '">' + rows.map(itemRowHtml).join("") + '</div>' +
+          '</div>'
+        );
+      }).join("");
+      return;
+    }
+
+    var byDate = {};
+    list.forEach(function (x) {
+      if (!x.date) return;
+      (byDate[x.date] = byDate[x.date] || []).push(x);
+    });
+    var first = new Date(state.calYear, state.calMonth - 1, 1);
+    var offset = (first.getDay() - state.weekStart + 7) % 7;
+    var startDate = new Date(state.calYear, state.calMonth - 1, 1 - offset);
+    var wds = state.weekStart === 0 ? ["日", "月", "火", "水", "木", "金", "土"] : ["月", "火", "水", "木", "金", "土", "日"];
+    var cells = "";
+    for (var i = 0; i < 42; i++) {
+      var cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+      var ds = cur.getFullYear() + "-" + String(cur.getMonth() + 1).padStart(2, "0") + "-" + String(cur.getDate()).padStart(2, "0");
+      var isOther = cur.getMonth() !== state.calMonth - 1;
+      var dayItems = byDate[ds] || [];
+      var hasMem = dayItems.some(function (x) { return x.member; });
+      cells += (
+        '<div class="cal-cell ' + (isOther ? "other" : "") + " " + (state.selectedDate === ds ? "selected" : "") + '" data-cal-date="' + ds + '">' +
+          '<div class="cal-day">' + cur.getDate() + '</div>' +
+          (dayItems.length ? '<div class="cal-cnt ' + (hasMem ? "mem" : "") + '">' + dayItems.length + '件</div>' : "") +
+        '</div>'
+      );
+    }
+    var selItems = state.selectedDate ? (byDate[state.selectedDate] || []) : [];
+    container.innerHTML =
+      '<div class="cal-wrap">' +
+        '<div class="cal-head">' +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+            '<button type="button" id="calPrevBtn">◀ 前月</button>' +
+            '<strong style="font-size:15px;">' + state.calYear + '年 ' + state.calMonth + '月</strong>' +
+            '<button type="button" id="calNextBtn">次月 ▶</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" id="calTodayBtn">今月</button>' +
+            '<button type="button" id="calSunBtn" class="' + (state.weekStart === 0 ? "active" : "") + '">日始</button>' +
+            '<button type="button" id="calMonBtn" class="' + (state.weekStart === 1 ? "active" : "") + '">月始</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cal-grid">' + wds.map(function (w) { return '<div class="cal-wd">' + w + '</div>'; }).join("") + cells + '</div>' +
+      '</div>' +
+      (state.selectedDate ? (
+        '<div class="cal-detail">' +
+          '<div class="cal-detail-head"><span>' + state.selectedDate + '（' + selItems.length + '件）</span><button type="button" data-add-date="' + state.selectedDate + '" style="padding:4px 10px;font-size:11px;">+ この日に追加</button></div>' +
+          (selItems.length ? selItems.map(itemRowHtml).join("") : '<div style="padding:12px;font-size:12px;color:var(--muted);">この日の記録はありません。</div>') +
+        '</div>'
+      ) : "");
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderKpis();
+    renderFilters();
+    renderMain();
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function fillTagSelect(selected) {
+    var tags = Array.from(new Set(settings.tags.concat(selected ? [selected] : [])));
+    document.getElementById("fTag").innerHTML = tags.map(function (t) {
+      return '<option value="' + esc(t) + '"' + (t === selected ? " selected" : "") + '>' + esc(t) + '</option>';
+    }).join("");
+  }
+
+  function openAdd(prefillDate) {
+    document.getElementById("itemModalTitle").textContent = "記録の追加";
+    document.getElementById("editId").value = "";
+    document.getElementById("itemForm").reset();
+    document.getElementById("fDate").value = prefillDate || new Date().toISOString().slice(0, 10);
+    document.getElementById("fType").value = state.contentType === "all" ? "live" : state.contentType;
+    document.getElementById("fScope").value = "self";
+    document.getElementById("deleteItemBtn").style.display = "none";
+    fillTagSelect(settings.tags[0] || "その他");
+    openModal("itemModal");
+  }
+
+  function openEdit(id) {
+    var r = items.find(function (x) { return x.id === id; });
+    if (!r) return;
+    document.getElementById("itemModalTitle").textContent = "記録の編集";
+    document.getElementById("editId").value = r.id;
+    document.getElementById("fDate").value = r.date || "";
+    document.getElementById("fType").value = normalizeType(r.contentType);
+    document.getElementById("fScope").value = r.scope || "self";
+    document.getElementById("fMember").value = r.member ? "1" : "0";
+    document.getElementById("fGame").value = r.game || "";
+    document.getElementById("fCollab").value = (r.collab || []).join(", ");
+    document.getElementById("fTitle").value = r.title || "";
+    document.getElementById("fUrl").value = r.url || "";
+    document.getElementById("fThumb").value = r.thumb || "";
+    document.getElementById("deleteItemBtn").style.display = "inline-block";
+    fillTagSelect(r.tag || "その他");
+    openModal("itemModal");
+  }
+
+  function openSettings() {
+    document.getElementById("sApiKey").value = settings.apiKey || "";
+    document.getElementById("sChannelId").value = settings.channelId || "";
+    document.getElementById("sPostFeedUrl").value = settings.postFeedUrl || "./posts.json";
+    document.getElementById("sDebut").value = settings.debut || "";
+    document.getElementById("sBirthday").value = settings.birthday || "";
+    document.getElementById("sAnnivLabel").value = settings.annivLabel || "";
+    document.getElementById("sAnnivDate").value = settings.annivDate || "";
+    document.getElementById("sTitleDatePriority").checked = !!settings.titleDatePriority;
+    document.getElementById("sNightEnabled").checked = !!settings.nightShiftEnabled;
+    document.getElementById("sNightCutoff").value = settings.nightShiftCutoff || "05:50";
+    document.getElementById("sShortMaxSec").value = String(Number(settings.shortMaxSec) || 60);
+    document.getElementById("sTags").value = settings.tags.join(", ");
+    document.getElementById("sRules").value = settings.rulesText || "";
+    openModal("settingsModal");
+  }
+
+  function exportSnapshotHtml() {
+    var safeSettings = Object.assign({}, settings, { apiKey: "" });
+    var payload = JSON.stringify({ settings: safeSettings, items: items }).replace(/<\//g, "<\\/");
+    var clone = document.documentElement.cloneNode(true);
+    var emb = clone.querySelector("#embedded-data");
+    if (emb) emb.textContent = payload;
+    var main = clone.querySelector("#mainContent");
+    if (main) main.innerHTML = "";
+    var blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "nekoyashiki-miku-log-" + new Date().toISOString().slice(0, 10) + ".html";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setStatus("HTMLファイルを書き出しました（APIキーは除外済み）。");
+  }
+
+  function detectContentType(det, title, shortLimitSec) {
+    if (det && det.liveStreamingDetails) return "live";
+    var sec = (det && det.contentDetails) ? isoDurationSec(det.contentDetails.duration) : 0;
+    var hasShortTag = /#shorts?\b/i.test(String(title || ""));
+    if (hasShortTag || (sec > 0 && sec <= shortLimitSec)) return "short";
+    return "video";
+  }
+
+  async function fetchPostsFeed(silent) {
+    var url = (settings.postFeedUrl || "./posts.json").trim();
+    if (!url) return 0;
+    if (!silent) setStatus("投稿フィードを読み込み中...");
+    var res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) {
+      if (silent) return 0;
+      throw new Error("投稿フィード取得エラー (" + res.status + ")");
+    }
+    var txt = await res.text();
+    var added = 0;
+    var map = {};
+    items.forEach(function (x) { map[x.id] = x; });
+
+    var json = safeParse(txt, null);
+    if (json) {
+      var list = Array.isArray(json) ? json : (Array.isArray(json.items) ? json.items : []);
+      list.forEach(function (p) {
+        if (!p || !p.id) return;
+        var prev = map[p.id];
+        if (prev && prev.locked) return;
+        if (!prev) added += 1;
+        map[p.id] = Object.assign({
+          id: p.id,
+          date: p.date || new Date().toISOString().slice(0, 10),
+          dateSource: p.dateSource || "raw",
+          contentType: "post",
+          scope: "self",
+          member: !!p.member,
+          tag: p.tag || "その他",
+          title: p.title || "コミュニティ投稿",
+          url: p.url || "",
+          thumb: p.thumb || "",
+          pubText: p.pubText || "",
+          locked: false
+        }, p, { contentType: "post" });
+      });
+    } else if (/<item|<entry/i.test(txt)) {
+      var doc = new DOMParser().parseFromString(txt, "text/xml");
+      var nodes = Array.from(doc.querySelectorAll("item, entry"));
+      nodes.forEach(function (n, idx) {
+        var title = (n.querySelector("title") || {}).textContent || "コミュニティ投稿";
+        var linkEl = n.querySelector("link");
+        var link = linkEl ? (linkEl.getAttribute("href") || linkEl.textContent || "") : "";
+        var pub = ((n.querySelector("pubDate, published, updated") || {}).textContent || "");
+        var jst = toJstParts(pub);
+        var id = "post_rss_" + (link || idx).replace(/[^a-zA-Z0-9_-]/g, "").slice(-40);
+        if (map[id] && map[id].locked) return;
+        if (!map[id]) added += 1;
+        map[id] = {
+          id: id,
+          date: jst.date || new Date().toISOString().slice(0, 10),
+          dateSource: "raw",
+          rawDate: jst.date,
+          rawTime: jst.time,
+          contentType: "post",
+          scope: "self",
+          member: false,
+          tag: "その他",
+          title: title.trim(),
+          url: link.trim(),
+          thumb: "",
+          locked: false
+        };
+      });
+    }
+    if (added > 0 || !silent) {
+      items = Object.keys(map).map(function (k) { return map[k]; });
+      saveItems();
+      renderAll();
+    }
+    return added;
+  }
+
+  async function syncYouTube() {
+    var btn = document.getElementById("syncBtn");
+    btn.disabled = true;
+    try {
+      var postAdded = 0;
+      if (settings.apiKey && settings.channelId) {
+        setStatus("チャンネル情報を取得中...");
+        var chRes = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&id=" + encodeURIComponent(settings.channelId) + "&key=" + encodeURIComponent(settings.apiKey));
+        var chJson = await chRes.json();
+        if (!chRes.ok || !chJson.items || !chJson.items.length) throw new Error((chJson.error && chJson.error.message) || "チャンネルが見つかりませんでした");
+        var ch = chJson.items[0];
+        if (ch.snippet && ch.snippet.thumbnails) {
+          settings.channelIcon = (ch.snippet.thumbnails.medium || ch.snippet.thumbnails.default || {}).url || settings.channelIcon;
+        }
+        var uploadsId = ch.contentDetails.relatedPlaylists.uploads;
+        var rawList = [];
+        var token = "";
+        var page = 0;
+        do {
+          page += 1;
+          setStatus("動画一覧を取得中... (" + page + "ページ目 / " + rawList.length + "件)");
+          var pRes = await fetch("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=" + encodeURIComponent(uploadsId) + "&maxResults=50&key=" + encodeURIComponent(settings.apiKey) + (token ? "&pageToken=" + encodeURIComponent(token) : ""));
+          var pJson = await pRes.json();
+          if (!pRes.ok) throw new Error((pJson.error && pJson.error.message) || "プレイリスト取得エラー");
+          rawList = rawList.concat(pJson.items || []);
+          token = pJson.nextPageToken || "";
+        } while (token);
+
+        var detailMap = {};
+        var ids = rawList.map(function (e) { return e.snippet && e.snippet.resourceId && e.snippet.resourceId.videoId; }).filter(Boolean);
+        for (var i = 0; i < ids.length; i += 50) {
+          var batch = ids.slice(i, i + 50);
+          setStatus("動画・ショート・ライブを判定中... (" + Math.min(i + 50, ids.length) + "/" + ids.length + ")");
+          try {
+            var vRes = await fetch("https://www.googleapis.com/youtube/v3/videos?part=contentDetails,liveStreamingDetails&id=" + encodeURIComponent(batch.join(",")) + "&key=" + encodeURIComponent(settings.apiKey));
+            var vJson = await vRes.json();
+            if (vRes.ok && vJson.items) vJson.items.forEach(function (v) { detailMap[v.id] = v; });
+          } catch (eBatch) {}
+        }
+
+        var shortLimit = Math.max(1, Number(settings.shortMaxSec) || 60);
+        var map = {};
+        items.forEach(function (x) { map[x.id] = x; });
+        rawList.forEach(function (entry) {
+          var sn = entry.snippet || {};
+          var vid = (sn.resourceId && sn.resourceId.videoId) || entry.id;
+          var title = sn.title || "";
+          var det = detailMap[vid] || null;
+          var isoStart = (det && det.liveStreamingDetails && (det.liveStreamingDetails.actualStartTime || det.liveStreamingDetails.scheduledStartTime)) || sn.publishedAt || "";
+          var jst = toJstParts(isoStart);
+          var resolved = resolveDate(title, jst.date, jst.time);
+          var cType = detectContentType(det, title, shortLimit);
+          var durationSec = (det && det.contentDetails) ? isoDurationSec(det.contentDetails.duration) : 0;
+          var thumb = (sn.thumbnails && ((sn.thumbnails.medium && sn.thumbnails.medium.url) || (sn.thumbnails.default && sn.thumbnails.default.url))) || "";
+          var auto = classifyTitle(title);
+          var prev = map[vid];
+
+          if (prev && prev.locked) {
+            map[vid] = Object.assign({}, prev, { thumb: prev.thumb || thumb, rawDate: jst.date, rawTime: jst.time, durationSec: durationSec || prev.durationSec || 0 });
+          } else {
+            map[vid] = {
+              id: vid,
+              date: resolved.date || jst.date,
+              dateSource: resolved.source,
+              rawDate: jst.date,
+              rawTime: jst.time,
+              durationSec: durationSec,
+              contentType: det ? cType : (prev && prev.contentType ? normalizeType(prev.contentType) : cType),
+              scope: (prev && prev.scope) || "self",
+              member: prev ? prev.member : auto.member,
+              tag: (prev && prev.tag) || auto.tag,
+              game: (prev && prev.game) || extractGame(title),
+              collab: (prev && prev.collab) || [],
+              title: title,
+              url: "https://www.youtube.com/watch?v=" + vid,
+              thumb: thumb,
+              locked: false
+            };
+          }
+        });
+        items = Object.keys(map).map(function (k) { return map[k]; });
+        saveItems();
+      } else {
+        setStatus("投稿フィードのみ同期します（APIキー未設定）...");
+      }
+
+      try {
+        postAdded = await fetchPostsFeed(true);
+      } catch (ePost) {}
+
+      var d = new Date();
+      settings.lastSync = String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      saveSettings();
+      renderAll();
+      setStatus("同期完了：合計 " + items.length + " 件（投稿新規 " + postAdded + " 件）");
+    } catch (err) {
+      setStatus("同期エラー：" + (err && err.message ? err.message : String(err)));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  document.getElementById("syncBtn").addEventListener("click", syncYouTube);
+  document.getElementById("addBtn").addEventListener("click", function () { openAdd(""); });
+  document.getElementById("settingsBtn").addEventListener("click", openSettings);
+  document.getElementById("cancelItemBtn").addEventListener("click", function () { closeModal("itemModal"); });
+  document.getElementById("closeSettingsBtn").addEventListener("click", function () { closeModal("settingsModal"); });
+
+  document.getElementById("fetchPostsBtn").addEventListener("click", async function () {
+    settings.postFeedUrl = document.getElementById("sPostFeedUrl").value.trim() || "./posts.json";
+    saveSettings();
+    try {
+      var n = await fetchPostsFeed(false);
+      setStatus("投稿取り込み完了：新規 " + n + " 件");
+    } catch (err) {
+      setStatus("投稿取り込みエラー：" + (err && err.message ? err.message : String(err)));
+    }
+  });
+
+  document.getElementById("deleteItemBtn").addEventListener("click", function () {
+    var id = document.getElementById("editId").value;
+    items = items.filter(function (x) { return x.id !== id; });
+    saveItems();
+    closeModal("itemModal");
+    renderAll();
+  });
+
+  document.getElementById("itemForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = document.getElementById("editId").value || ("manual_" + Date.now());
+    var existing = items.find(function (x) { return x.id === id; });
+    var rec = {
+      id: id,
+      date: document.getElementById("fDate").value,
+      dateSource: "manual",
+      rawDate: existing ? existing.rawDate : "",
+      rawTime: existing ? existing.rawTime : "",
+      durationSec: existing ? (existing.durationSec || 0) : 0,
+      contentType: document.getElementById("fType").value,
+      scope: document.getElementById("fScope").value,
+      tag: document.getElementById("fTag").value,
+      member: document.getElementById("fMember").value === "1",
+      game: document.getElementById("fGame").value.trim(),
+      collab: document.getElementById("fCollab").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
+      title: document.getElementById("fTitle").value.trim(),
+      url: document.getElementById("fUrl").value.trim(),
+      thumb: document.getElementById("fThumb").value.trim() || (existing && existing.thumb) || "",
+      locked: true
+    };
+    items = existing ? items.map(function (x) { return x.id === id ? rec : x; }) : [rec].concat(items);
+    saveItems();
+    closeModal("itemModal");
+    renderAll();
+  });
+
+  document.getElementById("settingsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    settings.apiKey = document.getElementById("sApiKey").value.trim();
+    settings.channelId = document.getElementById("sChannelId").value.trim();
+    settings.postFeedUrl = document.getElementById("sPostFeedUrl").value.trim() || "./posts.json";
+    settings.debut = document.getElementById("sDebut").value;
+    settings.birthday = document.getElementById("sBirthday").value.trim();
+    settings.annivLabel = document.getElementById("sAnnivLabel").value.trim();
+    settings.annivDate = document.getElementById("sAnnivDate").value;
+    settings.titleDatePriority = document.getElementById("sTitleDatePriority").checked;
+    settings.nightShiftEnabled = document.getElementById("sNightEnabled").checked;
+    settings.nightShiftCutoff = document.getElementById("sNightCutoff").value || "05:50";
+    settings.shortMaxSec = Math.max(1, Number(document.getElementById("sShortMaxSec").value) || 60);
+    var t = document.getElementById("sTags").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (t.length) settings.tags = t;
+    settings.rulesText = document.getElementById("sRules").value;
+    saveSettings();
+
+    items = items.map(function (x) {
+      if (x.locked) return x;
+      var updated = Object.assign({}, x);
+      if (updated.rawDate && normalizeType(updated.contentType) !== "post") {
+        var res = resolveDate(updated.title, updated.rawDate, updated.rawTime);
+        updated.date = res.date;
+        updated.dateSource = res.source;
+      }
+      if (updated.contentType !== "live" && updated.contentType !== "post" && updated.durationSec > 0) {
+        var hasShortTag = /#shorts?\b/i.test(String(updated.title || ""));
+        updated.contentType = (hasShortTag || updated.durationSec <= settings.shortMaxSec) ? "short" : "video";
+      }
+      return updated;
+    });
+    saveItems();
+    closeModal("settingsModal");
+    renderAll();
+    setStatus("設定を保存し、未ロックの既存データを再補正しました。");
+  });
+
+  document.getElementById("exportHtmlBtn").addEventListener("click", exportSnapshotHtml);
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify({ settings: Object.assign({}, settings, { apiKey: "" }), items: items }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "nekoyashiki-miku-log-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  document.getElementById("importBtn").addEventListener("click", function () { document.getElementById("importFile").click(); });
+  document.getElementById("importFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    f.text().then(function (txt) {
+      var data = safeParse(txt, null);
+      if (!data) return;
+      if (data.settings) { settings = Object.assign({}, DEFAULT_SETTINGS, data.settings, { apiKey: settings.apiKey || data.settings.apiKey || "" }); saveSettings(); }
+      if (Array.isArray(data.items)) { items = data.items; saveItems(); }
+      renderAll();
+      setStatus("JSONを読み込みました。");
+    });
+  });
+  document.getElementById("clearAllBtn").addEventListener("click", function () {
+    if (!confirm("保存済みの記録をすべて消去しますか？")) return;
+    items = [];
+    saveItems();
+    closeModal("settingsModal");
+    renderAll();
+  });
+
+  document.getElementById("gameFilter").addEventListener("change", function (e) { state.game = e.target.value; renderMain(); });
+  document.getElementById("collabFilter").addEventListener("change", function (e) { state.collab = e.target.value; renderMain(); });
+  document.getElementById("sortOrder").addEventListener("change", function (e) { state.sortOrder = e.target.value; renderFilters(); renderMain(); });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    state.scope = "all"; state.contentType = "all"; state.tag = "すべて"; state.game = ""; state.collab = ""; state.sortOrder = "date_desc";
+    renderFilters(); renderMain();
+  });
+  document.getElementById("toggleAllBtn").addEventListener("click", function () { state.allOpen = !state.allOpen; renderFilters(); renderMain(); });
+  document.getElementById("viewListBtn").addEventListener("click", function () { state.view = "list"; renderFilters(); renderMain(); });
+  document.getElementById("viewCalBtn").addEventListener("click", function () { state.view = "calendar"; renderFilters(); renderMain(); });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.scope) { state.scope = t.dataset.scope; renderFilters(); renderMain(); return; }
+    if (t.dataset && t.dataset.ctype) { state.contentType = t.dataset.ctype; renderFilters(); renderMain(); return; }
+    if (t.dataset && t.dataset.tag) { state.tag = t.dataset.tag; renderFilters(); renderMain(); return; }
+    if (t.dataset && t.dataset.edit) { openEdit(t.dataset.edit); return; }
+    if (t.dataset && t.dataset.addDate) { openAdd(t.dataset.addDate); return; }
+    var mHead = t.closest && t.closest("[data-month-toggle]");
+    if (mHead) {
+      var body = mHead.nextElementSibling;
+      if (body) body.style.display = body.style.display === "none" ? "block" : "none";
+      return;
+    }
+    var cell = t.closest && t.closest("[data-cal-date]");
+    if (cell) { state.selectedDate = cell.dataset.calDate; renderMain(); return; }
+    if (t.id === "calPrevBtn") { state.calMonth -= 1; if (state.calMonth < 1) { state.calMonth = 12; state.calYear -= 1; } renderMain(); return; }
+    if (t.id === "calNextBtn") { state.calMonth += 1; if (state.calMonth > 12) { state.calMonth = 1; state.calYear += 1; } renderMain(); return; }
+    if (t.id === "calTodayBtn") { var nd = new Date(); state.calYear = nd.getFullYear(); state.calMonth = nd.getMonth() + 1; renderMain(); return; }
+    if (t.id === "calSunBtn") { state.weekStart = 0; renderMain(); return; }
+    if (t.id === "calMonBtn") { state.weekStart = 1; renderMain(); return; }
+    if (t.classList && t.classList.contains("modal-backdrop")) { t.classList.remove("open"); }
+  });
+
+  renderAll();
+
+  // GitHub Pages 等（http/https）で開いた際に同じディレクトリの ./posts.json を自動で読み込み
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    fetchPostsFeed(true).then(function (n) {
+      if (n > 0) setStatus("投稿フィード（./posts.json）から " + n + " 件を自動読み込みしました。");
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
