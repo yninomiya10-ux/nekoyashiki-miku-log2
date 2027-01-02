@@ -363,6 +363,14 @@
       margin-top: 5px; background: #FFFDF2; border-left: 3px solid var(--gold);
       padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; color: #5E4A14; white-space: pre-wrap;
     }
+    .ts-jump-link {
+      color: var(--lavender-deep);
+      font-weight: 800;
+      text-decoration: underline;
+      background: rgba(153, 146, 232, 0.14);
+      padding: 0 5px;
+      border-radius: 6px;
+    }
     .item-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
     .item-actions button { padding: 5px 8px; font-size: 0.74rem; }
 
@@ -630,8 +638,8 @@
         <input id="editFavorite" type="checkbox">
         <span>★ お気に入りに登録する</span>
       </label>
-      <label>コメント（感想・神シーンメモ・検索対象）
-        <textarea id="editComment" rows="2" placeholder="印象に残ったシーンや感想を入力"></textarea>
+      <label>コメント（感想・神シーンメモ・タイムスタンプ自動リンク・検索対象）
+        <textarea id="editComment" rows="2" placeholder="例: 12:34 ここのリアクションが最高"></textarea>
       </label>
       <div class="sc-box">
         <label class="check-row" style="margin:0;">
@@ -1164,6 +1172,28 @@
       renderAll();
     };
 
+    function parseTimeTokenToSec(token) {
+      const parts = String(token || '').split(':').map(Number);
+      if (parts.some((n) => Number.isNaN(n))) return 0;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return 0;
+    }
+
+    function linkifyTimestamps(text, item) {
+      const safe = escapeHtml(text);
+      const vid = (item && item.id && /^[A-Za-z0-9_-]{11}$/.test(item.id))
+        ? item.id
+        : extractYouTubeId(item && item.url);
+      if (!vid) return safe;
+
+      return safe.replace(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/g, (match) => {
+        const sec = parseTimeTokenToSec(match);
+        const href = `https://www.youtube.com/watch?v=${vid}&t=${sec}s`;
+        return `<a class="ts-jump-link" href="${href}" target="_blank" rel="noopener">▶${match}</a>`;
+      });
+    }
+
     function renderItemCard(it) {
       const dp = formatDateParts(it.date);
       const sc = it.sc && it.sc.enabled ? it.sc : null;
@@ -1194,8 +1224,8 @@
               ${it.collab ? `<span class="tag">🤝 ${escapeHtml(it.collab)}</span>` : ''}
               ${sc ? `<span class="sc-badge">💛 スパチャ${scAmount}</span>` : ''}
             </div>
-            ${it.comment ? `<div class="comment-note">💬 ${escapeHtml(it.comment)}</div>` : ''}
-            ${sc && sc.note ? `<div class="sc-note">💛 ${escapeHtml(sc.note)}</div>` : ''}
+            ${it.comment ? `<div class="comment-note">💬 ${linkifyTimestamps(it.comment, it)}</div>` : ''}
+            ${sc && sc.note ? `<div class="sc-note">💛 ${linkifyTimestamps(sc.note, it)}</div>` : ''}
           </div>
           <div class="item-actions">
             <button type="button" class="btn-fav ${isFav ? 'active' : ''}" onclick="toggleFavorite('${escapeHtml(it.id)}')" aria-label="お気に入り">${isFav ? '★' : '☆'}</button>
