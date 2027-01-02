@@ -108,9 +108,7 @@
     .btn-danger { background: #FFF0F0; color: #C62828; border-color: #F3B7B7; }
 
     /* カウントダウン横スライド */
-    .cd-slider-wrap {
-      position: relative;
-    }
+    .cd-slider-wrap { position: relative; }
     .cd-track {
       display: flex;
       overflow-x: auto;
@@ -128,16 +126,10 @@
       gap: 8px;
       align-items: stretch;
     }
-    .cd-slide.has-last-year {
-      grid-template-columns: repeat(3, 1fr) 1.45fr;
-    }
+    .cd-slide.has-last-year { grid-template-columns: repeat(3, 1fr) 1.45fr; }
     @media (max-width: 720px) {
-      .cd-slide.has-last-year {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .cd-slide.has-last-year .last-year-box {
-        grid-column: 1 / -1;
-      }
+      .cd-slide.has-last-year { grid-template-columns: repeat(3, 1fr); }
+      .cd-slide.has-last-year .last-year-box { grid-column: 1 / -1; }
     }
     .cd-nav-row {
       display: flex;
@@ -146,25 +138,12 @@
       margin-top: 8px;
       gap: 8px;
     }
-    .cd-dots {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0 auto;
-    }
+    .cd-dots { display: flex; align-items: center; gap: 6px; margin: 0 auto; }
     .cd-dot {
-      width: 22px;
-      height: 6px;
-      border-radius: 999px;
-      border: none;
-      padding: 0;
-      background: #F2C2B6;
-      transition: width 0.2s ease, background 0.2s ease;
+      width: 22px; height: 6px; border-radius: 999px; border: none; padding: 0;
+      background: #F2C2B6; transition: width 0.2s ease, background 0.2s ease;
     }
-    .cd-dot.active {
-      width: 34px;
-      background: var(--coral);
-    }
+    .cd-dot.active { width: 34px; background: var(--coral); }
 
     .cd-box {
       background: linear-gradient(180deg, #FFF3EF 0%, #fff 100%);
@@ -220,11 +199,7 @@
       padding: 5px 10px; border-radius: 999px; border: 1.6px solid #F2B5A5;
       background: #fff; color: var(--text); font-size: 0.76rem; font-weight: 700;
     }
-    .pill.scope-pill, .pill.type-pill {
-      padding: 4px 9px;
-      font-size: 0.72rem;
-      letter-spacing: -0.01em;
-    }
+    .pill.scope-pill, .pill.type-pill { padding: 4px 9px; font-size: 0.72rem; letter-spacing: -0.01em; }
     .pill.c0 { border-color: #FF8C73; color: #C64D34; }
     .pill.c1 { border-color: #F2A359; color: #9A5516; }
     .pill.c2 { border-color: #9992E8; color: #544CB5; }
@@ -290,11 +265,7 @@
       color: var(--text);
       white-space: nowrap;
     }
-    .tab-btn.active {
-      background: var(--coral);
-      color: #fff;
-      border-color: var(--coral-deep);
-    }
+    .tab-btn.active { background: var(--coral); color: #fff; border-color: var(--coral-deep); }
 
     .milestone-banner {
       display: flex;
@@ -595,6 +566,7 @@
         <input id="calYearInput" type="number" min="2020" max="2035" aria-label="年">
         <select id="calMonthSelect" aria-label="月"></select>
         <button id="calJumpBtn" class="btn-coral" type="button">年月移動</button>
+        <button id="calTodayBtn" class="btn-light" type="button">今月</button>
         <input id="calDateJumpInput" type="date" aria-label="日付指定">
         <button id="calDateJumpBtn" class="btn-lavender" type="button">日付へ</button>
         <button id="calNextBtn" class="btn-light" type="button">▶</button>
@@ -762,6 +734,13 @@
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
     const normalizeText = (v) => String(v || '').normalize('NFKC').toLowerCase().trim();
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    function formatLocalDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function parseLabelAliases(text) {
       const map = new Map();
@@ -1359,7 +1338,7 @@
     function openNewModal(defaultDate, defaultScope) {
       $('itemModalTitle').textContent = '記録を追加';
       $('editId').value = ''; $('editTitle').value = '';
-      $('editDate').value = defaultDate || new Date().toISOString().slice(0, 10);
+      $('editDate').value = defaultDate || formatLocalDateStr(new Date());
       $('editUrl').value = ''; $('editThumbnail').value = '';
       $('editScope').value = defaultScope || '自ch'; $('editContentType').value = 'ライブ';
       $('editTag').value = defaultScope === 'ファンクラブ' ? 'ファンクラブ' : '';
@@ -1624,6 +1603,13 @@
       on('calPrevBtn', 'click', () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderAll(); });
       on('calNextBtn', 'click', () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderAll(); });
       on('calJumpBtn', 'click', () => { const y = Number($('calYearInput').value); const m = Number($('calMonthSelect').value); if (y >= 2020 && y <= 2035) { state.calYear = y; state.calMonth = m; renderAll(); } });
+      on('calTodayBtn', 'click', () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        state.highlightDate = formatLocalDateStr(now);
+        renderAll();
+      });
       on('calDateJumpBtn', 'click', () => {
         const ds = $('calDateJumpInput').value;
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
