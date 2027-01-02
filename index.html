@@ -762,7 +762,8 @@
       calYear: 2027,
       calMonth: 0,
       highlightDate: '',
-      collapsedMonths: {}
+      collapsedMonths: {},
+      monthFoldInitialized: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1322,7 +1323,7 @@
             <div class="date-w">${dp.w}</div>
           </div>
           <div class="thumb-box">
-            <img src="${escapeHtml(thumb)}" alt="" loading="lazy" onerror="this.src='${DEFAULT_THUMB_SVG}'">
+            <img src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async" onerror="this.src='${DEFAULT_THUMB_SVG}'">
           </div>
           <div class="item-body">
             <div class="item-title">
@@ -1348,6 +1349,15 @@
       `;
     }
 
+    function applyDefaultMonthFolding(monthKeys) {
+      if (state.monthFoldInitialized || !monthKeys.length) return;
+      const openKey = state.sort === 'date_asc' ? monthKeys[monthKeys.length - 1] : monthKeys[0];
+      monthKeys.forEach((ym) => {
+        if (ym !== openKey) state.collapsedMonths[ym] = true;
+      });
+      state.monthFoldInitialized = true;
+    }
+
     function renderList(items) {
       renderMilestoneBanner();
       const container = $('itemList');
@@ -1366,6 +1376,9 @@
         if (!groups.has(ym)) groups.set(ym, []);
         groups.get(ym).push(it);
       });
+      const monthKeys = Array.from(groups.keys());
+      applyDefaultMonthFolding(monthKeys);
+
       container.innerHTML = Array.from(groups.entries()).map(([ym, list]) => {
         const [y, m] = ym.split('-');
         const closed = Boolean(state.collapsedMonths[ym]);
@@ -1381,13 +1394,14 @@
                 <span>${closed ? '∨' : '∧'}</span>
               </div>
             </button>
-            <div class="month-body ${closed ? 'hidden' : ''}">${list.map(renderItemCard).join('')}</div>
+            <div class="month-body ${closed ? 'hidden' : ''}">${closed ? '' : list.map(renderItemCard).join('')}</div>
           </div>
         `;
       }).join('');
     }
 
     window.toggleMonth = function(ym) {
+      state.monthFoldInitialized = true;
       state.collapsedMonths[ym] = !state.collapsedMonths[ym];
       renderAll();
     };
@@ -1786,8 +1800,13 @@
       on('sortSelect', 'change', (e) => { state.sort = e.target.value; renderAll(); });
       on('favOnlyFilter', 'change', (e) => { state.favOnly = e.target.checked; renderAll(); });
       on('scOnlyFilter', 'change', (e) => { state.scOnly = e.target.checked; renderAll(); });
-      on('openAllMonthsBtn', 'click', () => { state.collapsedMonths = {}; renderAll(); });
+      on('openAllMonthsBtn', 'click', () => {
+        state.monthFoldInitialized = true;
+        state.collapsedMonths = {};
+        renderAll();
+      });
       on('closeAllMonthsBtn', 'click', () => {
+        state.monthFoldInitialized = true;
         state.items.forEach((it) => { if (/^\d{4}-\d{2}/.test(it.date || '')) state.collapsedMonths[it.date.slice(0, 7)] = true; });
         renderAll();
       });
