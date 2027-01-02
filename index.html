@@ -106,6 +106,8 @@
     .btn-ghost { background: rgba(255, 255, 255, 0.95); color: var(--coral-deep); border-color: #fff; }
     .btn-lavender { background: var(--lavender); color: #fff; border-color: var(--lavender-deep); }
     .btn-danger { background: #FFF0F0; color: #C62828; border-color: #F3B7B7; }
+    .btn-fav { background: #FFFDF2; color: #9A7400; border-color: #F3C94B; }
+    .btn-fav.active { background: var(--gold); color: #fff; border-color: #C99400; }
 
     /* カウントダウン横スライド */
     .cd-slider-wrap { position: relative; }
@@ -230,6 +232,7 @@
     .search-wrap input { width: 100%; padding: 7px 34px 7px 12px; font-size: 0.82rem; }
     .search-clear { position: absolute; right: 6px; padding: 2px 8px; border: none; background: transparent; color: var(--muted); }
     .check-row { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; margin-top: 8px; }
+    .check-pair { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 
     .toolbar-row {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 10px;
@@ -319,6 +322,7 @@
       background: #fff; border: 1.5px solid #F0C3B7; border-left: 5px solid var(--coral);
       border-radius: 14px; padding: 8px;
     }
+    .item-card.is-fav { border-color: #F3C94B; background: #FFFEFA; }
     .date-col {
       width: 54px; flex-shrink: 0; text-align: center;
       background: var(--coral-soft); border: 1px solid #FFB5A4; border-radius: 10px;
@@ -351,10 +355,15 @@
       background: var(--gold-soft); color: #875F00; border: 1px solid #F3C94B;
       padding: 1px 7px; border-radius: 999px; font-weight: 800;
     }
+    .comment-note {
+      margin-top: 5px; background: #F7F6FF; border-left: 3px solid var(--lavender);
+      padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; color: #3D3678; white-space: pre-wrap;
+    }
     .sc-note {
       margin-top: 5px; background: #FFFDF2; border-left: 3px solid var(--gold);
       padding: 4px 8px; border-radius: 6px; font-size: 0.78rem; color: #5E4A14; white-space: pre-wrap;
     }
+    .item-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
     .item-actions button { padding: 5px 8px; font-size: 0.74rem; }
 
     .cal-controls {
@@ -510,7 +519,7 @@
       <div id="filterCollapsible">
         <div id="tagPills" class="pill-row"></div>
         <div class="search-wrap">
-          <input id="titleSearch" type="text" placeholder="タイトル・ゲーム・コラボ相手で検索（スペースでAND）">
+          <input id="titleSearch" type="text" placeholder="タイトル・コメント・ゲーム・コラボ相手で検索（スペースでAND）">
           <button id="clearSearchBtn" class="search-clear" type="button" aria-label="検索クリア">×</button>
         </div>
         <div class="select-grid">
@@ -524,10 +533,16 @@
             <option value="duration_desc">配信・動画時間が長い順</option>
             <option value="duration_asc">配信・動画時間が短い順</option>
           </select>
-          <label class="check-row" style="margin-top:0;">
-            <input id="scOnlyFilter" type="checkbox">
-            <span>💛 スパチャのみ表示</span>
-          </label>
+          <div class="check-pair">
+            <label class="check-row" style="margin-top:0;">
+              <input id="favOnlyFilter" type="checkbox">
+              <span>★ お気に入りのみ</span>
+            </label>
+            <label class="check-row" style="margin-top:0;">
+              <input id="scOnlyFilter" type="checkbox">
+              <span>💛 スパチャのみ</span>
+            </label>
+          </div>
         </div>
       </div>
       <div class="toolbar-row">
@@ -611,6 +626,13 @@
       <label>ゲームタイトル<input id="editGame" type="text"></label>
       <label>コラボ相手<input id="editCollab" type="text"></label>
       <label>尺（秒）<input id="editDuration" type="number" min="0" value="0"></label>
+      <label class="check-row" style="margin-top:0;">
+        <input id="editFavorite" type="checkbox">
+        <span>★ お気に入りに登録する</span>
+      </label>
+      <label>コメント（感想・神シーンメモ・検索対象）
+        <textarea id="editComment" rows="2" placeholder="印象に残ったシーンや感想を入力"></textarea>
+      </label>
       <div class="sc-box">
         <label class="check-row" style="margin:0;">
           <input id="editScEnabled" type="checkbox">
@@ -722,6 +744,7 @@
       game: '',
       collab: '',
       sort: 'date_desc',
+      favOnly: false,
       scOnly: false,
       view: 'list',
       calYear: 2027,
@@ -1079,9 +1102,10 @@
         if (state.tag !== 'すべて' && it.tag !== state.tag) return false;
         if (state.game && it.game !== state.game) return false;
         if (state.collab && it.collab !== state.collab) return false;
+        if (state.favOnly && !it.favorite) return false;
         if (state.scOnly && !(it.sc && it.sc.enabled)) return false;
         if (terms.length) {
-          const hay = normalizeText([it.title, it.game, it.collab, it.tag, it.sc && it.sc.note].join(' '));
+          const hay = normalizeText([it.title, it.comment, it.game, it.collab, it.tag, it.sc && it.sc.note].join(' '));
           if (!terms.every((t) => hay.includes(t))) return false;
         }
         return true;
@@ -1132,14 +1156,23 @@
       banner.innerHTML = '';
     }
 
+    window.toggleFavorite = function(id) {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) return;
+      it.favorite = !it.favorite;
+      saveItems();
+      renderAll();
+    };
+
     function renderItemCard(it) {
       const dp = formatDateParts(it.date);
       const sc = it.sc && it.sc.enabled ? it.sc : null;
       const scAmount = sc && sc.amount ? ` ¥${Number(sc.amount).toLocaleString('ja-JP')}` : '';
       const thumb = getThumbnail(it);
       const durText = formatDuration(it.durationSec);
+      const isFav = Boolean(it.favorite);
       return `
-        <article class="item-card">
+        <article class="item-card ${isFav ? 'is-fav' : ''}">
           <div class="date-col">
             <div class="date-y">${dp.y}</div>
             <div class="date-md">${dp.md}</div>
@@ -1161,9 +1194,11 @@
               ${it.collab ? `<span class="tag">🤝 ${escapeHtml(it.collab)}</span>` : ''}
               ${sc ? `<span class="sc-badge">💛 スパチャ${scAmount}</span>` : ''}
             </div>
+            ${it.comment ? `<div class="comment-note">💬 ${escapeHtml(it.comment)}</div>` : ''}
             ${sc && sc.note ? `<div class="sc-note">💛 ${escapeHtml(sc.note)}</div>` : ''}
           </div>
           <div class="item-actions">
+            <button type="button" class="btn-fav ${isFav ? 'active' : ''}" onclick="toggleFavorite('${escapeHtml(it.id)}')" aria-label="お気に入り">${isFav ? '★' : '☆'}</button>
             <button type="button" class="btn-light" onclick="openEditModal('${escapeHtml(it.id)}')">編集</button>
           </div>
         </article>
@@ -1261,10 +1296,11 @@
         const ds = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const list = byDate[ds] || [];
         const hasSc = list.some((x) => x.sc && x.sc.enabled);
+        const hasFav = list.some((x) => x.favorite);
         const cls = ['cal-cell'];
         if (list.length) cls.push('has-items');
         if (state.highlightDate === ds) cls.push('highlight');
-        html += `<div class="${cls.join(' ')}" onclick="selectCalendarDate('${ds}')"><div class="cal-day-num">${day}</div><div class="cal-dots">${list.length ? `<span>${list.length}件</span>` : ''}${hasSc ? '<span>💛</span>' : ''}</div></div>`;
+        html += `<div class="${cls.join(' ')}" onclick="selectCalendarDate('${ds}')"><div class="cal-day-num">${day}</div><div class="cal-dots">${list.length ? `<span>${list.length}件</span>` : ''}${hasFav ? '<span>★</span>' : ''}${hasSc ? '<span>💛</span>' : ''}</div></div>`;
       }
       $('calGrid').innerHTML = html;
       renderCalendarDayPanel(items);
@@ -1344,6 +1380,8 @@
       $('editTag').value = defaultScope === 'ファンクラブ' ? 'ファンクラブ' : '';
       $('editGame').value = ''; $('editCollab').value = '';
       $('editDuration').value = '0';
+      $('editFavorite').checked = false;
+      $('editComment').value = '';
       $('editScEnabled').checked = false; $('editScAmount').value = ''; $('editScNote').value = '';
       $('editLocked').checked = true;
       $('deleteItemBtn').classList.add('hidden');
@@ -1361,6 +1399,8 @@
       $('editScope').value = it.scope || '自ch'; $('editContentType').value = it.contentType || '動画';
       $('editTag').value = it.tag || ''; $('editGame').value = it.game || ''; $('editCollab').value = it.collab || '';
       $('editDuration').value = String(it.durationSec || 0);
+      $('editFavorite').checked = Boolean(it.favorite);
+      $('editComment').value = it.comment || '';
       $('editScEnabled').checked = Boolean(it.sc && it.sc.enabled);
       $('editScAmount').value = it.sc && it.sc.amount ? String(it.sc.amount) : '';
       $('editScNote').value = it.sc && it.sc.note ? it.sc.note : '';
@@ -1386,6 +1426,8 @@
         game: $('editGame').value.trim(),
         collab: $('editCollab').value.trim(),
         durationSec: Number($('editDuration').value) || 0,
+        favorite: $('editFavorite').checked,
+        comment: $('editComment').value.trim(),
         locked: $('editLocked').checked,
         sc: scEnabled ? { enabled: true, amount: Number($('editScAmount').value) || 0, note: $('editScNote').value.trim() } : { enabled: false, amount: 0, note: '' }
       };
@@ -1475,6 +1517,8 @@
             game,
             collab,
             durationSec: dur || (prev ? prev.durationSec : 0),
+            favorite: prev ? Boolean(prev.favorite) : false,
+            comment: prev && prev.comment ? prev.comment : '',
             locked: prev ? Boolean(prev.locked) : false,
             sc: prev && prev.sc ? prev.sc : { enabled: false, amount: 0, note: '' }
           });
@@ -1585,6 +1629,7 @@
       on('gameFilter', 'change', (e) => { state.game = e.target.value; renderAll(); });
       on('collabFilter', 'change', (e) => { state.collab = e.target.value; renderAll(); });
       on('sortSelect', 'change', (e) => { state.sort = e.target.value; renderAll(); });
+      on('favOnlyFilter', 'change', (e) => { state.favOnly = e.target.checked; renderAll(); });
       on('scOnlyFilter', 'change', (e) => { state.scOnly = e.target.checked; renderAll(); });
       on('openAllMonthsBtn', 'click', () => { state.collapsedMonths = {}; renderAll(); });
       on('closeAllMonthsBtn', 'click', () => {
@@ -1594,8 +1639,8 @@
       on('resetFilterBtn', 'click', () => {
         state.activeTab = 'all';
         state.scope = 'すべて'; state.contentType = 'すべて'; state.tag = 'すべて';
-        state.search = ''; state.game = ''; state.collab = ''; state.scOnly = false;
-        $('titleSearch').value = ''; $('scOnlyFilter').checked = false; renderAll();
+        state.search = ''; state.game = ''; state.collab = ''; state.favOnly = false; state.scOnly = false;
+        $('titleSearch').value = ''; $('favOnlyFilter').checked = false; $('scOnlyFilter').checked = false; renderAll();
       });
 
       on('viewListBtn', 'click', () => { state.view = 'list'; $('viewListBtn').classList.add('active'); $('viewCalBtn').classList.remove('active'); renderAll(); });
@@ -1665,7 +1710,11 @@
           const parsed = JSON.parse(await file.text());
           const imported = Array.isArray(parsed) ? parsed : (parsed.items || []);
           if (Array.isArray(imported)) {
-            state.items = imported;
+            state.items = imported.map((it) => ({
+              ...it,
+              favorite: Boolean(it && it.favorite),
+              comment: it && it.comment ? String(it.comment) : ''
+            }));
             if (parsed.customRulesText) state.settings.customRulesText = parsed.customRulesText;
             if (parsed.collabMembersText) state.settings.collabMembersText = parsed.collabMembersText;
             if (parsed.labelAliasesText) state.settings.labelAliasesText = parsed.labelAliasesText;
