@@ -678,7 +678,7 @@
       <label>絞り込みボタン表示名の別名（1行1件：元の名前=表示名）
         <textarea id="labelAliasesInput" rows="3" placeholder="自ch=自ch&#10;他ch出演=他ch&#10;ショート=Shorts&#10;コラボ雑談=コラボ"></textarea>
       </label>
-      <label>コラボ相手リスト（1行1名・カンマ区切り可：含まれていたらコラボ雑談に判定）
+      <label>コラボ相手リスト（1行1名・カンマ区切り可：./nijisanji-members.json があれば自動合算）
         <textarea id="collabMembersInput" rows="3" placeholder="同期メンバー名&#10;先輩メンバー名"></textarea>
       </label>
       <label>カスタム自動分類ルール（1行1ルール：キーワード1,キーワード2=タグ名）
@@ -695,6 +695,8 @@
   <script>
     const ITEMS_KEY = 'mikulog_items_v1';
     const SETTINGS_KEY = 'mikulog_settings_v1';
+    const MEMBERS_FILE_URL = './nijisanji-members.json';
+    const SELF_NAMES = ['猫屋敷美紅', 'ねこやしきみく', 'miku'];
     const DEBUT_DATE = '2025-08-14';
     const DEFAULT_TITLE = '猫屋敷美紅 活動ログ';
     const DEFAULT_RULES = '歌ってみた=歌ってみた';
@@ -728,6 +730,7 @@
 
     const state = {
       items: [],
+      externalMembers: [],
       settings: {
         appTitle: DEFAULT_TITLE,
         membershipJoinDate: '',
@@ -790,20 +793,68 @@
       return map.get(rawName) || rawName;
     }
 
-    function parseCollabMembers(text) {
-      return String(text || '')
-        .split(/[\r\n,、]+/)
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .sort((a, b) => b.length - a.length);
+    function isSelfName(name) {
+      const n = normalizeText(name);
+      return SELF_NAMES.some((s) => normalizeText(s) === n);
     }
 
-    function matchCollabMember(text, members) {
+    function parseCollabMembers(text) {
+      const manual = String(text || '')
+        .split(/[\r\n,、]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const merged = [...manual, ...(state.externalMembers || [])]
+        .filter((s) => !isSelfName(s));
+      return Array.from(new Set(merged)).sort((a, b) => b.length - a.length);
+    }
+
+    function cleanCollabName(raw) {
+      let s = String(raw || '').normalize('NFKC').trim();
+      s = s.replace(/^[:：・、,／\/&＆×x\s]+|[:：・、,／\/&＆×x\s]+$/g, '');
+      s = s.split(/[【】（）()｜|#＃]/)[0].trim();
+      s = s.replace(/(?:配信|コラボ|枠|視点|ch)$/i, '').trim();
+      if (!s || s.length < 2 || isSelfName(s)) return '';
+      if (/^(?:配信|コラボ|雑談|歌枠|ゲーム|実況|企画|アーカイブ|切り抜き|公式|本編|メン限|限定|初見|耐久|凸待ち|参加型)$/i.test(s)) {
+        return '';
+      }
+      return s;
+    }
+
+    function matchCollabMembers(text, members) {
       const hay = normalizeText(text);
-      for (const name of members) {
-        if (hay.includes(normalizeText(name))) return name;
+      const hits = [];
+      for (const name of (members || [])) {
+        if (isSelfName(name)) continue;
+        if (hay.includes(normalizeText(name))) hits.push(name);
+      }
+      return Array.from(new Set(hits));
+    }
+
+    function extractCollabFromTitle(title, members) {
+      const matched = matchCollabMembers(title, members || []);
+      if (matched.length) return matched.join('・');
+
+      const t = String(title || '').normalize('NFKC');
+      const m = /(?:with|×|x|コラボ[:：]?)\s*([^\n]+)/i.exec(t);
+      if (!m || !m[1]) return '';
+
+      const parts = m[1].split(/[\/／,、&＆×・｜|【】（）()\[\]#＃\s]+/);
+      for (const part of parts) {
+        const cleaned = cleanCollabName(part);
+        if (cleaned) return cleaned;
       }
       return '';
+    }
+
+    async function loadExternalMembers() {
+      try {
+        const res = await fetch(MEMBERS_FILE_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data && data.members) ? data.members : []);
+        state.externalMembers = list.map((x) => String(x || '').trim()).filter(Boolean);
+        renderSelectOptions();
+      } catch (_) {}
     }
 
     function formatDuration(sec) {
@@ -885,15 +936,6 @@
       return fallbackDate || '';
     }
 
-    function extractCollabFromTitle(title, members) {
-      const matched = matchCollabMember(title, members || []);
-      if (matched) return matched;
-      const t = String(title || '');
-      const m = /(?:with|×|x|コラボ[:：]?)\s*([^\s【】()（）/／]+)/i.exec(t);
-      if (m && m[1]) return m[1].trim();
-      return '';
-    }
-
     function extractGameFromTitle(title) {
       const t = String(title || '');
       const m = /【([^】]{2,30})】/.exec(t);
@@ -933,7 +975,7 @@
         if (fb.tag === 'コラボ雑談') continue;
         if (fb.keys.some((k) => hay.includes(normalizeText(k)))) return fb.tag;
       }
-      if (matchCollabMember([item.title, item.game, item.collab].join(' '), members || [])) {
+      if (matchCollabMembers([item.title, item.game, item.collab].join(' '), members || []).length) {
         return 'コラボ雑談';
       }
       if (['コラボ', 'with'].some((k) => hay.includes(normalizeText(k)))) {
@@ -1081,7 +1123,17 @@
 
     function renderSelectOptions() {
       const games = Array.from(new Set(state.items.map((i) => i.game).filter(Boolean))).sort();
-      const collabs = Array.from(new Set(state.items.map((i) => i.collab).filter(Boolean))).sort();
+      const collabSet = new Set();
+      state.items.forEach((i) => {
+        if (!i.collab) return;
+        String(i.collab)
+          .split(/[\/／,、&＆｜|・]+/)
+          .map(cleanCollabName)
+          .filter(Boolean)
+          .forEach((c) => collabSet.add(c));
+      });
+      const collabs = Array.from(collabSet).sort();
+
       $('gameFilter').innerHTML = '<option value="">すべてのゲームタイトル</option>' + games.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
       $('gameFilter').value = state.game;
       $('collabFilter').innerHTML = '<option value="">すべてのコラボ相手</option>' + collabs.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
@@ -1109,7 +1161,10 @@
         if (state.contentType !== 'すべて' && it.contentType !== state.contentType) return false;
         if (state.tag !== 'すべて' && it.tag !== state.tag) return false;
         if (state.game && it.game !== state.game) return false;
-        if (state.collab && it.collab !== state.collab) return false;
+        if (state.collab) {
+          const parts = String(it.collab || '').split(/[\/／,、&＆｜|・]+/).map(cleanCollabName);
+          if (!parts.includes(state.collab)) return false;
+        }
         if (state.favOnly && !it.favorite) return false;
         if (state.scOnly && !(it.sc && it.sc.enabled)) return false;
         if (terms.length) {
@@ -1530,7 +1585,9 @@
           const contentType = isLive ? 'ライブ' : (dur > 0 && dur <= 60 ? 'ショート' : '動画');
           const prev = existingMap.get(vid);
           const game = (prev && prev.game) || extractGameFromTitle(base.title);
-          const collab = (prev && prev.collab) || extractCollabFromTitle(base.title, members);
+          const collab = (prev && prev.locked && prev.collab)
+            ? prev.collab
+            : extractCollabFromTitle(base.title, members);
           const nextTag = (prev && prev.locked)
             ? prev.tag
             : classifyByRules({ title: base.title, game, collab, tag: '' }, rules, members);
@@ -1566,7 +1623,7 @@
       state.items = state.items.map((it) => {
         if (it.locked) return it;
         const game = it.game || extractGameFromTitle(it.title);
-        const collab = it.collab || extractCollabFromTitle(it.title, members);
+        const collab = extractCollabFromTitle(it.title, members) || it.collab || '';
         const nextTag = classifyByRules({ ...it, game, collab, tag: '' }, rules, members);
         if (nextTag !== it.tag || game !== it.game || collab !== it.collab) updated++;
         return { ...it, game, collab, tag: nextTag };
@@ -1760,6 +1817,7 @@
     loadStorage();
     bindEvents();
     renderAll();
+    loadExternalMembers();
   </script>
 </body>
 </html>
