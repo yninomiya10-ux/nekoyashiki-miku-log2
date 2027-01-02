@@ -630,7 +630,8 @@
           <option value="投稿">投稿</option>
         </select>
       </label>
-      <label>タグ<input id="editTag" type="text" placeholder="歌ってみた, ゲーム, ファンクラブ など"></label>
+      <label>タグ（カンマ・読点区切りで複数可）<input id="editTag" type="text" placeholder="歌ってみた, コラボ雑談"></label>
+      <div id="editTagPicker" class="pill-row"></div>
       <label>ゲームタイトル<input id="editGame" type="text"></label>
       <label>コラボ相手<input id="editCollab" type="text"></label>
       <label>尺（秒）<input id="editDuration" type="number" min="0" value="0"></label>
@@ -768,6 +769,26 @@
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
     const normalizeText = (v) => String(v || '').normalize('NFKC').toLowerCase().trim();
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    function parseTagInput(raw) {
+      if (Array.isArray(raw)) {
+        return Array.from(new Set(raw.flatMap((v) => parseTagInput(v))));
+      }
+      return Array.from(new Set(
+        String(raw || '')
+          .normalize('NFKC')
+          .split(/[,、/／\n]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      ));
+    }
+
+    function getItemTags(item) {
+      if (!item) return [];
+      const fromArr = parseTagInput(item.tags);
+      if (fromArr.length) return fromArr;
+      return parseTagInput(item.tag);
+    }
 
     function formatLocalDateStr(dateObj) {
       const y = dateObj.getFullYear();
@@ -967,21 +988,32 @@
       return rules;
     }
 
-    function classifyByRules(item, rules, members) {
-      if (item.locked) return item.tag || 'その他';
+    function classifyTagsByRules(item, rules, members) {
+      if (item.locked) {
+        const existing = getItemTags(item);
+        return existing.length ? existing : ['その他'];
+      }
       const hay = normalizeText([item.title, item.game, item.collab].join(' '));
-      for (const r of rules) if (hay.includes(r.key)) return r.tag;
+      const matched = [];
+      for (const r of rules) {
+        if (hay.includes(r.key) && !matched.includes(r.tag)) matched.push(r.tag);
+      }
       for (const fb of FALLBACK_TAG_RULES) {
         if (fb.tag === 'コラボ雑談') continue;
-        if (fb.keys.some((k) => hay.includes(normalizeText(k)))) return fb.tag;
+        if (fb.keys.some((k) => hay.includes(normalizeText(k))) && !matched.includes(fb.tag)) {
+          matched.push(fb.tag);
+        }
       }
-      if (matchCollabMembers([item.title, item.game, item.collab].join(' '), members || []).length) {
-        return 'コラボ雑談';
+      const hasCollabMember = matchCollabMembers([item.title, item.game, item.collab].join(' '), members || []).length > 0;
+      const hasCollabWord = ['コラボ', 'with'].some((k) => hay.includes(normalizeText(k)));
+      if ((hasCollabMember || hasCollabWord) && !matched.includes('コラボ雑談')) {
+        matched.push('コラボ雑談');
       }
-      if (['コラボ', 'with'].some((k) => hay.includes(normalizeText(k)))) {
-        return 'コラボ雑談';
+      if (!matched.length) {
+        const fallback = getItemTags(item);
+        return fallback.length ? fallback : ['その他'];
       }
-      return item.tag || 'その他';
+      return matched;
     }
 
     function loadStorage() {
@@ -1082,8 +1114,30 @@
     function getAllTags() {
       const set = new Set(BASE_TAGS);
       parseRules(state.settings.customRulesText).forEach((r) => set.add(r.tag));
-      state.items.forEach((it) => { if (it.tag) set.add(it.tag); });
+      state.items.forEach((it) => getItemTags(it).forEach((t) => set.add(t)));
       return Array.from(set);
+    }
+
+    function renderEditTagPicker() {
+      const picker = $('editTagPicker');
+      if (!picker) return;
+      const current = new Set(parseTagInput($('editTag').value));
+      const candidates = getAllTags().filter((t) => t !== 'すべて');
+      picker.innerHTML = '';
+      candidates.forEach((tag) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill scope-pill' + (current.has(tag) ? ' active' : '');
+        btn.textContent = getDisplayLabel(tag);
+        btn.addEventListener('click', () => {
+          const next = new Set(parseTagInput($('editTag').value));
+          if (next.has(tag)) next.delete(tag);
+          else next.add(tag);
+          $('editTag').value = Array.from(next).join(', ');
+          renderEditTagPicker();
+        });
+        picker.appendChild(btn);
+      });
     }
 
     function renderPills() {
@@ -1112,7 +1166,9 @@
       getAllTags().forEach((tag, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const cnt = tag === 'すべて' ? state.items.length : state.items.filter((i) => i.tag === tag).length;
+        const cnt = tag === 'すべて'
+          ? state.items.length
+          : state.items.filter((i) => getItemTags(i).includes(tag)).length;
         const label = getDisplayLabel(tag);
         btn.className = `pill c${idx % 4}` + (state.tag === tag ? ' active' : '');
         btn.textContent = tag === 'すべて' ? label : `${label} ${cnt}`;
@@ -1143,12 +1199,13 @@
     function matchesActiveTab(it) {
       if (state.activeTab === 'superchat') return Boolean(it.sc && it.sc.enabled);
       if (state.activeTab === 'membership') {
-        const hay = normalizeText([it.scope, it.tag, it.title].join(' '));
+        const hay = normalizeText([it.scope, getItemTags(it).join(' '), it.title].join(' '));
         return it.scope === 'メンバー限定' || hay.includes('メンバーシップ') || hay.includes('メン限');
       }
       if (state.activeTab === 'fanclub') {
-        const hay = normalizeText([it.scope, it.tag, it.title].join(' '));
-        return it.scope === 'ファンクラブ' || it.tag === 'ファンクラブ' || hay.includes('ファンクラブ') || hay.includes('fc');
+        const tags = getItemTags(it);
+        const hay = normalizeText([it.scope, tags.join(' '), it.title].join(' '));
+        return it.scope === 'ファンクラブ' || tags.includes('ファンクラブ') || hay.includes('ファンクラブ') || hay.includes('fc');
       }
       return true;
     }
@@ -1159,7 +1216,7 @@
         if (!matchesActiveTab(it)) return false;
         if (state.scope !== 'すべて' && it.scope !== state.scope) return false;
         if (state.contentType !== 'すべて' && it.contentType !== state.contentType) return false;
-        if (state.tag !== 'すべて' && it.tag !== state.tag) return false;
+        if (state.tag !== 'すべて' && !getItemTags(it).includes(state.tag)) return false;
         if (state.game && it.game !== state.game) return false;
         if (state.collab) {
           const parts = String(it.collab || '').split(/[\/／,、&＆｜|・]+/).map(cleanCollabName);
@@ -1168,7 +1225,7 @@
         if (state.favOnly && !it.favorite) return false;
         if (state.scOnly && !(it.sc && it.sc.enabled)) return false;
         if (terms.length) {
-          const hay = normalizeText([it.title, it.comment, it.game, it.collab, it.tag, it.sc && it.sc.note].join(' '));
+          const hay = normalizeText([it.title, it.comment, it.game, it.collab, getItemTags(it).join(' '), it.sc && it.sc.note].join(' '));
           if (!terms.every((t) => hay.includes(t))) return false;
         }
         return true;
@@ -1256,6 +1313,7 @@
       const thumb = getThumbnail(it);
       const durText = formatDuration(it.durationSec);
       const isFav = Boolean(it.favorite);
+      const tags = getItemTags(it);
       return `
         <article class="item-card ${isFav ? 'is-fav' : ''}">
           <div class="date-col">
@@ -1273,7 +1331,7 @@
             <div class="item-meta">
               <span class="tag">${escapeHtml(getDisplayLabel(it.scope || '自ch'))}</span>
               <span class="tag">${escapeHtml(getDisplayLabel(it.contentType || '動画'))}</span>
-              ${it.tag ? `<span class="tag">${escapeHtml(getDisplayLabel(it.tag))}</span>` : ''}
+              ${tags.map((t) => `<span class="tag">${escapeHtml(getDisplayLabel(t))}</span>`).join('')}
               ${durText ? `<span class="dur-badge">⏱ ${durText}</span>` : ''}
               ${it.game ? `<span class="tag">🎮 ${escapeHtml(it.game)}</span>` : ''}
               ${it.collab ? `<span class="tag">🤝 ${escapeHtml(it.collab)}</span>` : ''}
@@ -1463,6 +1521,7 @@
       $('editUrl').value = ''; $('editThumbnail').value = '';
       $('editScope').value = defaultScope || '自ch'; $('editContentType').value = 'ライブ';
       $('editTag').value = defaultScope === 'ファンクラブ' ? 'ファンクラブ' : '';
+      renderEditTagPicker();
       $('editGame').value = ''; $('editCollab').value = '';
       $('editDuration').value = '0';
       $('editFavorite').checked = false;
@@ -1482,7 +1541,9 @@
       $('editDate').value = it.date || ''; $('editUrl').value = it.url || '';
       $('editThumbnail').value = it.thumbnail || '';
       $('editScope').value = it.scope || '自ch'; $('editContentType').value = it.contentType || '動画';
-      $('editTag').value = it.tag || ''; $('editGame').value = it.game || ''; $('editCollab').value = it.collab || '';
+      $('editTag').value = getItemTags(it).join(', ');
+      renderEditTagPicker();
+      $('editGame').value = it.game || ''; $('editCollab').value = it.collab || '';
       $('editDuration').value = String(it.durationSec || 0);
       $('editFavorite').checked = Boolean(it.favorite);
       $('editComment').value = it.comment || '';
@@ -1500,6 +1561,8 @@
       if (!title || !date) return;
       const existingId = $('editId').value;
       const scEnabled = $('editScEnabled').checked;
+      const parsedTags = parseTagInput($('editTag').value);
+      const tags = parsedTags.length ? parsedTags : ['その他'];
       const record = {
         id: existingId || `manual_${Date.now()}`,
         title, date,
@@ -1507,7 +1570,8 @@
         thumbnail: $('editThumbnail').value.trim(),
         scope: $('editScope').value,
         contentType: $('editContentType').value,
-        tag: $('editTag').value.trim() || 'その他',
+        tag: tags[0],
+        tags,
         game: $('editGame').value.trim(),
         collab: $('editCollab').value.trim(),
         durationSec: Number($('editDuration').value) || 0,
@@ -1588,9 +1652,9 @@
           const collab = (prev && prev.locked && prev.collab)
             ? prev.collab
             : extractCollabFromTitle(base.title, members);
-          const nextTag = (prev && prev.locked)
-            ? prev.tag
-            : classifyByRules({ title: base.title, game, collab, tag: '' }, rules, members);
+          const nextTags = (prev && prev.locked)
+            ? getItemTags(prev)
+            : classifyTagsByRules({ title: base.title, game, collab, tag: '', tags: [] }, rules, members);
 
           existingMap.set(vid, {
             id: vid,
@@ -1600,7 +1664,8 @@
             thumbnail: (prev && prev.thumbnail) || base.thumbnail,
             scope: prev && prev.locked ? prev.scope : '自ch',
             contentType: prev && prev.locked ? prev.contentType : contentType,
-            tag: nextTag,
+            tag: nextTags[0] || 'その他',
+            tags: nextTags.length ? nextTags : ['その他'],
             game,
             collab,
             durationSec: dur || (prev ? prev.durationSec : 0),
@@ -1624,9 +1689,11 @@
         if (it.locked) return it;
         const game = it.game || extractGameFromTitle(it.title);
         const collab = extractCollabFromTitle(it.title, members) || it.collab || '';
-        const nextTag = classifyByRules({ ...it, game, collab, tag: '' }, rules, members);
-        if (nextTag !== it.tag || game !== it.game || collab !== it.collab) updated++;
-        return { ...it, game, collab, tag: nextTag };
+        const prevTags = getItemTags(it);
+        const nextTags = classifyTagsByRules({ ...it, game, collab, tag: '', tags: [] }, rules, members);
+        const changedTags = nextTags.join(',') !== prevTags.join(',');
+        if (changedTags || game !== it.game || collab !== it.collab) updated++;
+        return { ...it, game, collab, tag: nextTags[0] || 'その他', tags: nextTags.length ? nextTags : ['その他'] };
       });
       saveItems();
       renderAll();
@@ -1678,6 +1745,7 @@
         saveSettings();
         reclassifyExisting();
       });
+      on('editTag', 'input', renderEditTagPicker);
       on('cancelItemBtn', 'click', () => $('itemModal').classList.remove('open'));
       on('saveItemBtn', 'click', saveItemFromModal);
       on('deleteItemBtn', 'click', () => {
@@ -1797,11 +1865,16 @@
           const parsed = JSON.parse(await file.text());
           const imported = Array.isArray(parsed) ? parsed : (parsed.items || []);
           if (Array.isArray(imported)) {
-            state.items = imported.map((it) => ({
-              ...it,
-              favorite: Boolean(it && it.favorite),
-              comment: it && it.comment ? String(it.comment) : ''
-            }));
+            state.items = imported.map((it) => {
+              const tags = getItemTags(it);
+              return {
+                ...it,
+                tag: tags[0] || (it && it.tag) || 'その他',
+                tags: tags.length ? tags : ['その他'],
+                favorite: Boolean(it && it.favorite),
+                comment: it && it.comment ? String(it.comment) : ''
+              };
+            });
             if (parsed.customRulesText) state.settings.customRulesText = parsed.customRulesText;
             if (parsed.collabMembersText) state.settings.collabMembersText = parsed.collabMembersText;
             if (parsed.labelAliasesText) state.settings.labelAliasesText = parsed.labelAliasesText;
