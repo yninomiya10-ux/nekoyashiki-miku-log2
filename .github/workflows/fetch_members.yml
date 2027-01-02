@@ -1,0 +1,36 @@
+name: Update Nijisanji Members
+
+on:
+  schedule:
+    - cron: "0 18 * * 0" # 毎週日曜 18:00 UTC（月曜 03:00 JST）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-members:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Nijisanji members
+        run: python fetch_nijisanji_members.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nijisanji-members.json
+          if git diff --staged --quiet; then
+            echo "No changes to nijisanji-members.json"
+            exit 0
+          fi
+          git commit -m "chore: update nijisanji-members.json"
+          git push
